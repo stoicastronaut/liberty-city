@@ -1,0 +1,23 @@
+[project]
+name = "liberty-city-photobooth"
+version = "0.1.0"
+description = "Mode-extensible photo booth for Raspberry Pi"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Flask>=3.0,<4",
+    "PyYAML>=6.0,<7",
+    "Pillow>=10.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+opencv = [
+    "opencv-python>=4.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
