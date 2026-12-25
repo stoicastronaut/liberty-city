@@ -86,6 +86,18 @@ def test_video_feed_streams_jpeg_frames(tmp_path):
     resp.close()
 
 
+def test_two_concurrent_video_streams(tmp_path):
+    client, _ = make_client(tmp_path)
+    resp1 = client.get("/video_feed", buffered=False)
+    resp2 = client.get("/video_feed", buffered=False)
+    chunk1 = next(resp1.response)
+    chunk2 = next(resp2.response)
+    assert b"--frame" in chunk1
+    assert b"--frame" in chunk2
+    resp1.close()
+    resp2.close()
+
+
 def test_photo_path_traversal_blocked(tmp_path):
     client, _ = make_client(tmp_path)
     resp = client.get("/api/photos/..%2F..%2Fconfig.yaml")

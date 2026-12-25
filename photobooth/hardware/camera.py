@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import threading
 from pathlib import Path
 
 PLACEHOLDER = (
@@ -31,18 +32,20 @@ class Picamera2Camera:
         self.preview_size = tuple(cfg.get("preview_size", [640, 480]))
         self.capture_size = tuple(cfg.get("capture_size", [1920, 1080]))
         self._picam = None
+        self._lock = threading.RLock()
 
     def start(self):
-        try:
-            from picamera2 import Picamera2
-        except ImportError as exc:
-            raise RuntimeError(
-                "Picamera2 is not available. On the Pi run: "
-                "sudo apt install python3-picamera2 python3-pil"
-            ) from exc
-        self._picam = Picamera2()
-        self._configure("preview")
-        self._picam.start()
+        with self._lock:
+            try:
+                from picamera2 import Picamera2
+            except ImportError as exc:
+                raise RuntimeError(
+                    "Picamera2 is not available. On the Pi run: "
+                    "sudo apt install python3-picamera2 python3-pil"
+                ) from exc
+            self._picam = Picamera2()
+            self._configure("preview")
+            self._picam.start()
 
     def _configure(self, kind: str):
         if kind == "preview":
@@ -55,32 +58,45 @@ class Picamera2Camera:
             )
         self._picam.configure(config)
 
-    def preview_frame(self) -> bytes:
+    def _encode_jpeg(self, frame, quality: int) -> bytes:
         from PIL import Image
 
-        frame = self._picam.capture_array("main")
         buffer = io.BytesIO()
-        Image.fromarray(frame).save(buffer, format="JPEG", quality=85)
+        Image.fromarray(frame).save(buffer, format="JPEG", quality=quality)
         return buffer.getvalue()
 
-    def capture(self, dest) -> None:
+    def _save_jpeg(self, frame, dest, quality: int) -> None:
         from PIL import Image
 
-        self._picam.stop()
-        try:
-            self._configure("still")
-            self._picam.start()
+        Image.fromarray(frame).save(str(dest), format="JPEG", quality=quality)
+
+    def preview_frame(self) -> bytes:
+        with self._lock:
+            if self._picam is None:
+                raise RuntimeError("Camera is not started")
             frame = self._picam.capture_array("main")
-            Image.fromarray(frame).save(str(dest), format="JPEG", quality=95)
-        finally:
+            return self._encode_jpeg(frame, quality=85)
+
+    def capture(self, dest) -> None:
+        with self._lock:
+            if self._picam is None:
+                raise RuntimeError("Camera is not started")
             self._picam.stop()
-            self._configure("preview")
-            self._picam.start()
+            try:
+                self._configure("still")
+                self._picam.start()
+                frame = self._picam.capture_array("main")
+                self._save_jpeg(frame, dest, quality=95)
+            finally:
+                self._picam.stop()
+                self._configure("preview")
+                self._picam.start()
 
     def close(self):
-        if self._picam is not None:
-            self._picam.stop()
-            self._picam = None
+        with self._lock:
+            if self._picam is not None:
+                self._picam.stop()
+                self._picam = None
 
 
 def create_camera(config: dict | None = None):

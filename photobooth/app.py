@@ -89,12 +89,20 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     @app.get("/video_feed")
     def video_feed():
         def generate():
-            while True:
-                frame = camera.preview_frame()
-                yield (
-                    b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n"
-                )
-                time.sleep(0.05)
+            try:
+                while True:
+                    frame = camera.preview_frame()
+                    yield (
+                        b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"
+                        + frame
+                        + b"\r\n"
+                    )
+                    time.sleep(0.05)
+            except (GeneratorExit, BrokenPipeError, ConnectionResetError):
+                return
+            except Exception as exc:
+                app.logger.warning("Video stream ended: %s", exc)
+                return
 
         return Response(
             generate(), mimetype="multipart/x-mixed-replace; boundary=frame"

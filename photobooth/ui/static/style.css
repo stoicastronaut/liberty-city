@@ -21,7 +21,19 @@ body {
 
 body.theme-gta { --accent: #ffd300; --accent-2: #ff2e88; }
 
-#screen { height: 100%; }
+#preview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  background: #000;
+  z-index: 0;
+}
+
+#preview[hidden] { display: none; }
+
+#screen { height: 100%; position: relative; z-index: 1; }
 
 .screen {
   min-height: 100%;
@@ -32,6 +44,21 @@ body.theme-gta { --accent: #ffd300; --accent-2: #ff2e88; }
   gap: 3vh;
   padding: 4vh 4vw;
   text-align: center;
+  background: var(--bg);
+}
+
+.screen.over-preview { background: transparent; }
+
+.panel {
+  background: rgba(13, 13, 23, 0.85);
+  border: 0.4vh solid var(--accent);
+  border-radius: 2vh;
+  padding: 4vh 5vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5vh;
+  max-width: 90vw;
 }
 
 h1 { font-size: 6vh; letter-spacing: 0.02em; }
@@ -84,23 +111,6 @@ h1 { font-size: 6vh; letter-spacing: 0.02em; }
 .tagline { font-size: 4vh; color: var(--accent); }
 
 .details { font-size: 2.6vh; opacity: 0.8; font-family: Arial, sans-serif; }
-
-.preview {
-  width: min(80vw, 70vh);
-  border: 0.4vh solid var(--accent);
-  border-radius: 1.5vh;
-  background: #000;
-}
-
-.preview.full {
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-  border: none;
-  border-radius: 0;
-  position: absolute;
-  inset: 0;
-}
 
 .countdown { position: relative; padding: 0; }
 

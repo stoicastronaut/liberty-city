@@ -1,4 +1,5 @@
 const screenEl = document.getElementById("screen");
+const previewEl = document.getElementById("preview");
 let lastKey = null;
 
 async function post(url) {
@@ -14,6 +15,7 @@ async function poll() {
     render(state);
   } catch (err) {
     lastKey = null;
+    setPreview(false);
     screenEl.innerHTML =
       '<section class="screen"><p class="error">Backend connection lost. Retrying...</p></section>';
   }
@@ -31,8 +33,19 @@ function render(state) {
   }
 }
 
+function setPreview(visible) {
+  if (visible) {
+    previewEl.hidden = false;
+    if (!previewEl.getAttribute("src")) previewEl.src = "/video_feed";
+  } else {
+    previewEl.hidden = true;
+    previewEl.removeAttribute("src");
+  }
+}
+
 function buildScreen(state) {
   document.body.className = "theme-" + (state.mode ? state.mode.id : "default");
+  setPreview(state.state === "intro" || state.state === "countdown");
   if (state.state === "attract") return attractScreen();
   if (state.state === "mode_select") return modeSelectScreen(state);
   if (state.state === "intro") return introScreen(state);
@@ -69,20 +82,20 @@ function modeSelectScreen(state) {
 function introScreen(state) {
   const i = state.instructions || {};
   screenEl.innerHTML = `
-    <section class="screen intro">
-      <h1>${state.mode.name}</h1>
-      <p class="tagline">${i.tagline || ""}</p>
-      <p class="details">${i.details || ""}</p>
-      <img class="preview" src="/video_feed" alt="camera preview">
-      <button class="big-button" onclick="post('/api/modes/${state.mode.id}/begin')">Start countdown</button>
-      <button class="link-button" onclick="post('/api/reset')">Back</button>
+    <section class="screen intro over-preview">
+      <div class="panel">
+        <h1>${state.mode.name}</h1>
+        <p class="tagline">${i.tagline || ""}</p>
+        <p class="details">${i.details || ""}</p>
+        <button class="big-button" onclick="post('/api/modes/${state.mode.id}/begin')">Start countdown</button>
+        <button class="link-button" onclick="post('/api/reset')">Back</button>
+      </div>
     </section>`;
 }
 
 function countdownScreen(state) {
   screenEl.innerHTML = `
-    <section class="screen countdown">
-      <img class="preview full" src="/video_feed" alt="camera preview">
+    <section class="screen countdown over-preview">
       <div id="count" class="count">${Math.max(1, Math.ceil(state.countdown_remaining))}</div>
     </section>`;
 }
