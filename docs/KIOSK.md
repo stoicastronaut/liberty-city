@@ -7,18 +7,24 @@ Tested target: Raspberry Pi 5, Raspberry Pi OS Bookworm, Pi Camera Module
 
 ```bash
 sudo apt update
-sudo apt install -y python3-picamera2 python3-pil chromium python3-venv
+sudo apt install -y python3-picamera2 python3-pil chromium
 ```
 
 ## 2. App setup
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then
+create the venv with access to system packages and sync the locked
+dependencies:
+
 ```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
 cd ~/liberty-city
-python3 -m venv .venv --system-site-packages
-.venv/bin/pip install -r requirements.txt
+uv venv --system-site-packages
+uv sync
 ```
 
-`--system-site-packages` lets the venv see the apt-installed Picamera2.
+`--system-site-packages` lets the venv see the apt-installed Picamera2;
+`uv sync` installs the versions pinned in `uv.lock` into `.venv`.
 
 ## 3. Configuration
 

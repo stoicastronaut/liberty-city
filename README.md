@@ -21,13 +21,15 @@ and [docs/KIOSK.md](docs/KIOSK.md) for running the kiosk on the Pi.
 
 ## Development
 
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-python run.py            # http://127.0.0.1:8080 (fake camera off-Pi)
-pytest                   # run tests
+uv sync                  # install locked dependencies (incl. dev group) into .venv
+uv run python run.py     # http://127.0.0.1:8080 (fake camera off-Pi)
+uv run pytest            # run tests
 ```
 
 On the Pi, Picamera2 is installed via `apt install python3-picamera2`; the
 camera backend is selected in `config.yaml` (`auto` uses the real camera on
-the Pi and falls back to a fake camera elsewhere).
+the Pi and falls back to a fake camera elsewhere). See
+[docs/KIOSK.md](docs/KIOSK.md) for the full Pi setup.
