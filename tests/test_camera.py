@@ -156,7 +156,7 @@ def test_opencv_camera_requires_start():
         cam.capture("out.jpg")
 
 
-def test_opencv_serializes_concurrent_access(cv2_stub):
+def test_opencv_serializes_concurrent_access(tmp_path, cv2_stub):
     cam = OpenCVCamera({})
     cam.start()
     errors = []
@@ -170,7 +170,7 @@ def test_opencv_serializes_concurrent_access(cv2_stub):
 
     def capture():
         try:
-            cam.capture("out.jpg")
+            cam.capture(str(tmp_path / "out.jpg"))
         except Exception as exc:
             errors.append(exc)
 
