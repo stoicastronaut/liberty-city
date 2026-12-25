@@ -1,7 +1,10 @@
-import importlib.util
+import importlib
 import io
+import logging
 import threading
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 PLACEHOLDER = (
     Path(__file__).resolve().parents[1] / "ui" / "static" / "img" / "placeholder.jpg"
@@ -99,17 +102,100 @@ class Picamera2Camera:
                 self._picam = None
 
 
+class OpenCVCamera:
+    def __init__(self, config: dict | None = None):
+        cfg = config or {}
+        self.index = int(cfg.get("index", 0))
+        self.preview_size = tuple(cfg.get("preview_size", [640, 480]))
+        self.capture_size = tuple(cfg.get("capture_size", [1920, 1080]))
+        self._cap = None
+        self._cv2 = None
+        self._lock = threading.RLock()
+
+    def start(self):
+        with self._lock:
+            try:
+                import cv2
+            except ImportError as exc:
+                raise RuntimeError(
+                    f"OpenCV could not be imported: {exc}. Install it with: "
+                    "uv sync --group opencv"
+                ) from exc
+            cap = cv2.VideoCapture(self.index)
+            if not cap.isOpened():
+                raise RuntimeError(
+                    f"Could not open camera {self.index}. Check that a camera is "
+                    "connected, that no other app is using it, and that camera "
+                    "permission is granted (on macOS: System Settings > "
+                    "Privacy & Security > Camera)."
+                )
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.capture_size[0])
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.capture_size[1])
+            self._cv2 = cv2
+            self._cap = cap
+
+    def _read(self):
+        if self._cap is None:
+            raise RuntimeError("Camera is not started")
+        ok, frame = self._cap.read()
+        if not ok:
+            raise RuntimeError("Failed to read a frame from the camera")
+        return frame
+
+    def preview_frame(self) -> bytes:
+        with self._lock:
+            frame = self._read()
+            resized = self._cv2.resize(frame, self.preview_size)
+            ok, encoded = self._cv2.imencode(
+                ".jpg", resized, [self._cv2.IMWRITE_JPEG_QUALITY, 85]
+            )
+            if not ok:
+                raise RuntimeError("Failed to encode the preview frame")
+            return encoded.tobytes()
+
+    def capture(self, dest) -> None:
+        with self._lock:
+            frame = self._read()
+            self._cv2.imwrite(
+                str(dest), frame, [self._cv2.IMWRITE_JPEG_QUALITY, 95]
+            )
+
+    def close(self):
+        with self._lock:
+            if self._cap is not None:
+                self._cap.release()
+                self._cap = None
+                self._cv2 = None
+
+
+def _available(module: str) -> bool:
+    try:
+        importlib.import_module(module)
+        return True
+    except Exception:
+        return False
+
+
 def create_camera(config: dict | None = None):
     cfg = config or {}
     backend = cfg.get("backend", "auto")
+    if backend == "auto":
+        if _available("picamera2") and _available("PIL"):
+            backend = "picamera2"
+        elif _available("cv2"):
+            backend = "opencv"
+        else:
+            logger.warning(
+                "camera.backend=auto: neither picamera2 nor OpenCV is importable, "
+                "using the fake camera (placeholder image). On a Mac run "
+                "'uv sync --group opencv'; on the Pi install python3-picamera2."
+            )
+            backend = "fake"
+    logger.info("Camera backend selected: %s", backend)
     if backend == "fake":
         return FakeCamera(cfg)
     if backend == "picamera2":
         return Picamera2Camera(cfg)
-    if backend == "auto":
-        available = (
-            importlib.util.find_spec("picamera2") is not None
-            and importlib.util.find_spec("PIL") is not None
-        )
-        return Picamera2Camera(cfg) if available else FakeCamera(cfg)
+    if backend == "opencv":
+        return OpenCVCamera(cfg)
     raise ValueError(f"Unknown camera backend: {backend}")

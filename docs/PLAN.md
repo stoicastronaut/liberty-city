@@ -5,6 +5,8 @@
 - **UI:** web kiosk — Flask backend, Chromium kiosk frontend on the Pi
 - **Hardware:** Raspberry Pi 5 + Pi Camera Module via Picamera2 (libcamera);
   a real camera may be swapped in later behind the same abstraction
+- **Dev/Mac camera:** OpenCV backend (`uv sync --group opencv`) for webcams on
+  macOS/Linux; `auto` selects picamera2 → opencv → fake
 - **GTA mode v1:** character picked **at random** at capture time
 - **Extensibility:** modes are plugins; new mode = new folder + one line in
   `config.yaml`, no core changes

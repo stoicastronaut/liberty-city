@@ -22,6 +22,7 @@ def test_full_gta_flow(tmp_path):
 
     state = client.get("/api/state").get_json()
     assert state["state"] == "attract"
+    assert state["camera_backend"] == "FakeCamera"
     assert [m["id"] for m in state["modes"]] == ["gta"]
 
     assert client.post("/api/modes/gta/begin").status_code == 409
@@ -96,6 +97,32 @@ def test_two_concurrent_video_streams(tmp_path):
     assert b"--frame" in chunk2
     resp1.close()
     resp2.close()
+
+
+def test_opencv_backend_full_flow(tmp_path, cv2_stub):
+    config = {
+        "countdown_seconds": 0,
+        "storage_dir": str(tmp_path / "data"),
+        "camera": {"backend": "opencv"},
+        "modes": ["gta"],
+    }
+    app = create_app(config)
+    app.config.update(TESTING=True)
+    client = app.test_client()
+
+    state = client.get("/api/state").get_json()
+    assert state["camera_backend"] == "OpenCVCamera"
+
+    client.post("/api/start")
+    client.post("/api/modes/gta/select")
+    client.post("/api/modes/gta/begin")
+    state = client.get("/api/state").get_json()
+    assert state["state"] == "result"
+
+    resp = client.get(state["result"]["photo_url"])
+    assert resp.status_code == 200
+    assert resp.mimetype == "image/jpeg"
+    assert cv2_stub.max_active == 1
 
 
 def test_photo_path_traversal_blocked(tmp_path):

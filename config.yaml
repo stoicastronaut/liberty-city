@@ -5,7 +5,8 @@ idle_timeout_seconds: 30
 result_timeout_seconds: 20
 storage_dir: data
 camera:
-  backend: auto # auto | picamera2 | fake
+  backend: auto # auto | picamera2 | opencv | fake
+  index: 0 # camera index for the opencv backend
   preview_size: [640, 480]
   capture_size: [1920, 1080]
 modes:

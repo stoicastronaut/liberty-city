@@ -12,6 +12,7 @@ DEFAULT_CONFIG = {
     "storage_dir": "data",
     "camera": {
         "backend": "auto",
+        "index": 0,
         "preview_size": [640, 480],
         "capture_size": [1920, 1080],
     },

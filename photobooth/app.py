@@ -53,7 +53,9 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
 
     @app.get("/api/state")
     def api_state():
-        return jsonify(booth.poll())
+        state = booth.poll()
+        state["camera_backend"] = type(camera).__name__
+        return jsonify(state)
 
     @app.post("/api/start")
     def api_start():
