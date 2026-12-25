@@ -1,0 +1,12 @@
+host: 127.0.0.1
+port: 8080
+countdown_seconds: 3
+idle_timeout_seconds: 30
+result_timeout_seconds: 20
+storage_dir: data
+camera:
+  backend: auto # auto | picamera2 | fake
+  preview_size: [640, 480]
+  capture_size: [1920, 1080]
+modes:
+  - gta

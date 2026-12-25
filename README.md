@@ -15,14 +15,15 @@ the core app.
 
 ## Status
 
-Vertical slice in progress — see [docs/PLAN.md](docs/PLAN.md) for the agreed
-spec and architecture.
+Vertical slice working: GTA mode end-to-end (preview → countdown → capture →
+random character result card). See [docs/PLAN.md](docs/PLAN.md) for the spec
+and [docs/KIOSK.md](docs/KIOSK.md) for running the kiosk on the Pi.
 
 ## Development
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python run.py            # http://127.0.0.1:8080 (fake camera off-Pi)
 pytest                   # run tests
 ```
