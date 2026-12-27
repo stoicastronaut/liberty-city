@@ -1,12 +1,15 @@
 [Unit]
 Description=Liberty City Photo Booth
-After=network.target
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
 
 [Service]
 Type=simple
 User=pi
 WorkingDirectory=/home/pi/liberty-city
 ExecStart=/home/pi/liberty-city/.venv/bin/python run.py
+# Temporary on this Pi; remove the custom directory after installing v4l-utils.
+Environment=PATH=/tmp/v4l-utils-local/root/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Restart=always
 RestartSec=3
 
