@@ -110,7 +110,7 @@ I'd include at least 60 different crimes.
 
 ```text
 data/photos/busted/
-data/busted/records/
+data/photos/busted/records/
 ```
 
 | Difficulty | Party potential |
@@ -215,8 +215,8 @@ GIF encoding should happen in the background so the touchscreen remains responsi
 ### Storage
 
 ```text
-data/gif-booth/gifs/
-data/gif-booth/thumbnails/
+data/photos/gif-booth/gifs/
+data/photos/gif-booth/thumbnails/
 ```
 
 | Difficulty | Party potential |
@@ -363,7 +363,7 @@ I'd display a selection of these per result to avoid overcrowding.
 
 ```text
 data/photos/predictions/
-data/predictions/cards/
+data/photos/predictions/cards/
 ```
 
 | Difficulty | Party potential |
@@ -390,6 +390,11 @@ The other agent can develop Busted and Predictions together because they share a
 | Busted! | `busted` | `busted.py` |
 | GIF Booth | `gif-booth` | `gif_booth.py` |
 | 2027 Predictions | `predictions` | `predictions.py` |
+
+All mode media and mode-specific state use `data/photos/<mode-id>/` as their
+root. Originals sit directly in that directory; generated output uses dedicated
+subdirectories such as `collage/`, `records/`, `gifs/`, `thumbnails/`, and
+`cards/`.
 
 All three should:
 

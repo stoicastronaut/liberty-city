@@ -87,6 +87,8 @@ def test_gif_lifecycle(tmp_path):
         assert image.crop((250, 155, 315, 174)).convert("L").getextrema()[1] > 100
     metadata = json.loads((tmp_path / "sessions.jsonl").read_text())
     assert metadata["result"] == result
+    assert metadata["gif"].startswith("photos/gif-booth/gifs/")
+    assert metadata["thumbnail"].startswith("photos/gif-booth/thumbnails/")
     assert (tmp_path / metadata["gif"]).read_bytes() == response.data
     assert (tmp_path / metadata["thumbnail"]).read_bytes() == thumbnail.data
 

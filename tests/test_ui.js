@@ -76,6 +76,27 @@ test("stream and frame overlays render correctly in every mode", async () => {
   }
 
   await render({
+    state: "mode_select",
+    mode: null,
+    result: null,
+    completed_captures: 0,
+    capture_count: null,
+    modes: [
+      { id: "gta", name: "Which GTA character are you?" },
+      { id: "photoboot-classic", name: "Classic Photo Booth" },
+      { id: "frames", name: "Frames" },
+      { id: "busted", name: "Busted!" },
+      { id: "gif-booth", name: "GIF Booth" },
+      { id: "predictions", name: "2027 Predictions" },
+    ],
+  });
+  assert.match(elements.screen.innerHTML, /class="mode-grid mode-grid-expanded"/);
+  assert.equal(
+    (elements.screen.innerHTML.match(/class="mode-card"/g) || []).length,
+    6,
+  );
+
+  await render({
     state: "intro",
     mode: { id: "photoboot-classic", name: "Classic Photo Booth" },
     instructions: { tagline: "Three photos", details: "Get ready" },

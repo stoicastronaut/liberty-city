@@ -203,12 +203,12 @@ def test_capture_preserves_original_and_saves_unique_jpegs(tmp_path, original_ph
     assert original_photo.read_bytes() == original_bytes
     first_path = Path(first["record_path"])
     second_path = Path(second["record_path"])
-    records_dir = tmp_path / "data" / "busted" / "records"
+    records_dir = tmp_path / "data" / "photos" / "busted" / "records"
     assert first_path.parent == records_dir
     assert second_path.parent == records_dir
     assert first_path != second_path
     assert first["case_number"] != second["case_number"]
-    assert first["record"] == f"busted/records/{first_path.name}"
+    assert first["record"] == f"photos/busted/records/{first_path.name}"
     assert len(list(records_dir.glob("*.jpg"))) == 2
     assert not [path for path in records_dir.iterdir() if ".tmp" in path.name]
     for path in (first_path, second_path):
@@ -223,7 +223,7 @@ def test_failed_record_write_is_atomic_and_leaves_no_partial_file(
 ):
     mode = make_mode(tmp_path)
     record = mode.generate_record(str(original_photo))
-    records_dir = tmp_path / "data" / "busted" / "records"
+    records_dir = tmp_path / "data" / "photos" / "busted" / "records"
 
     def fail_save(*args, **kwargs):
         raise RuntimeError("simulated JPEG failure")
@@ -251,7 +251,7 @@ def test_busted_registry_receives_the_storage_root(tmp_path):
     modes = load_modes(["busted"], storage_root=tmp_path / "data")
     assert isinstance(modes["busted"], BustedMode)
     assert modes["busted"].capture_count == 1
-    assert modes["busted"].records_dir == tmp_path / "data" / "busted" / "records"
+    assert modes["busted"].records_dir == tmp_path / "data" / "photos" / "busted" / "records"
 
 
 def test_fake_camera_flow_serves_record_and_metadata(tmp_path):
@@ -285,7 +285,7 @@ def test_fake_camera_flow_serves_record_and_metadata(tmp_path):
 
     storage = app.extensions["booth_storage"]
     photos = list((storage.photos_dir / "busted").glob("*.jpg"))
-    records = list((storage.root / "busted" / "records").glob("*.jpg"))
+    records = list((storage.photos_dir / "busted" / "records").glob("*.jpg"))
     assert len(photos) == 1
     assert len(records) == 1
     camera = app.extensions["booth_camera"]
@@ -304,7 +304,7 @@ def test_fake_camera_flow_serves_record_and_metadata(tmp_path):
     metadata = json.loads(lines[0])
     assert metadata["mode"] == "busted"
     assert metadata["record_type"] == "busted_record"
-    assert metadata["record"] == f"busted/records/{records[0].name}"
+    assert metadata["record"] == f"photos/busted/records/{records[0].name}"
     assert metadata["record_url"] == result["record_url"]
     assert metadata["result"]["record_url"] == result["record_url"]
     assert metadata["result"]["photo_url"] == result["photo_url"]
@@ -344,7 +344,7 @@ def test_filenames_stay_unique_when_uuid_and_time_are_repeated(
 
     monkeypatch.setattr(renderer, "datetime", FixedDateTime)
     monkeypatch.setattr(renderer.uuid, "uuid4", lambda: SimpleNamespace(hex="fixed"))
-    records_dir = tmp_path / "data" / "busted" / "records"
+    records_dir = tmp_path / "data" / "photos" / "busted" / "records"
     first = save_criminal_record(original_photo, record, records_dir)
     second = save_criminal_record(original_photo, record, records_dir)
     assert first != second
@@ -355,7 +355,7 @@ def test_filenames_stay_unique_when_uuid_and_time_are_repeated(
 def test_record_route_rejects_symlink_escape(tmp_path):
     client, app = make_client(tmp_path)
     storage = app.extensions["booth_storage"]
-    records_dir = storage.root / "busted" / "records"
+    records_dir = storage.photos_dir / "busted" / "records"
     records_dir.mkdir(parents=True)
     outside = tmp_path / "outside.jpg"
     outside.write_bytes(b"not a record")

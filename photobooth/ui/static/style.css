@@ -161,13 +161,18 @@ body::before {
 .mode-grid-expanded {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   width: min(90vw, 1240px);
+  height: min(64vh, 760px);
 }
 
 .mode-grid-expanded .mode-card {
+  width: 100%;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
   justify-content: center;
-  padding: 4vh 2vw;
+  padding: 2vh 2vw;
 }
 
 .mode-grid-expanded .mode-name { font-size: min(4vh, 3.5vw); }

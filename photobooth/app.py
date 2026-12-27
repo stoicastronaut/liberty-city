@@ -7,7 +7,7 @@ from flask import Flask, Response, jsonify, render_template, request, send_from_
 from .config import with_defaults
 from .hardware.camera import create_camera
 from .modes import load_modes
-from .modes.gif_booth import GifRecording
+from .modes.gif_booth import GifBoothMode, GifRecording
 from .state_machine import BoothStateMachine
 from .storage import Storage
 
@@ -42,7 +42,7 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
             # Only expose files produced in Busted's exact record directory;
             # never turn an arbitrary path returned by a mode into a URL.
             record_path = Path(result["record_path"]).expanduser().resolve()
-            records_dir = (storage.root / "busted" / "records").resolve()
+            records_dir = storage.mode_dir("busted", "records").resolve()
             if record_path.parent != records_dir:
                 raise ValueError("Busted record is outside its storage directory")
             record_reference = record_path.relative_to(storage.root).as_posix()
@@ -162,7 +162,9 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
         suffix = {"gifs": ".gif", "thumbnails": ".jpg"}.get(folder)
         if not suffix or not filename.endswith(suffix):
             return jsonify({"error": "unknown recording"}), 404
-        return send_from_directory(storage.root / "gif-booth" / folder, filename)
+        return send_from_directory(
+            storage.mode_dir(GifBoothMode.id, folder), filename
+        )
 
     @app.post("/api/reset")
     def api_reset():
@@ -198,7 +200,7 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
         ):
             return jsonify({"error": "invalid record filename"}), 404
         try:
-            records_dir = (storage.root / "busted" / "records").resolve()
+            records_dir = storage.mode_dir("busted", "records").resolve()
             candidate = (records_dir / filename).resolve()
         except (OSError, ValueError):
             return jsonify({"error": "invalid record filename"}), 404

@@ -148,7 +148,7 @@ class GifRecording:
     def _save(self, frames):
         now = datetime.now(timezone.utc)
         stem = f"{now:%Y%m%d-%H%M%S}_{uuid.uuid4().hex[:12]}"
-        root = self.storage.root / GifBoothMode.id
+        root = self.storage.mode_dir(GifBoothMode.id)
         gif = root / "gifs" / f"{stem}.gif"
         thumb = root / "thumbnails" / f"{stem}.jpg"
         gif.parent.mkdir(parents=True, exist_ok=True)

@@ -84,13 +84,16 @@ class PredictionsMode(Mode):
             return photo.parent
         return Path.cwd() / "data"
 
+    def _mode_dir(self, root: Path) -> Path:
+        return root / "photos" / self.id
+
     @property
     def cards_dir(self) -> Path:
-        return self._storage_root() / "predictions" / "cards"
+        return self._mode_dir(self._storage_root()) / "cards"
 
     @property
     def history_path(self) -> Path:
-        return self._storage_root() / "predictions" / "history.json"
+        return self._mode_dir(self._storage_root()) / "history.json"
 
     def instructions(self) -> dict:
         return {
@@ -225,8 +228,9 @@ class PredictionsMode(Mode):
 
     def on_capture(self, photo_path: str, context: dict | None = None) -> dict:
         root = self._storage_root(photo_path)
-        cards_dir = root / "predictions" / "cards"
-        history_path = root / "predictions" / "history.json"
+        mode_dir = self._mode_dir(root)
+        cards_dir = mode_dir / "cards"
+        history_path = mode_dir / "history.json"
 
         with self._lock:
             recent = self._read_recent(history_path)

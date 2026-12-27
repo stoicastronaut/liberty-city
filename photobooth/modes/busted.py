@@ -39,7 +39,7 @@ class BustedMode(Mode):
             Path(records_dir).expanduser().resolve()
             if records_dir is not None
             else (
-                self.storage_root / "busted" / "records"
+                self.storage_root / "photos" / self.id / "records"
                 if self.storage_root is not None
                 else None
             )
@@ -135,8 +135,8 @@ class BustedMode(Mode):
             return self.records_dir
         photo = Path(photo_path).expanduser().resolve()
         if photo.parent.name == self.id and photo.parent.parent.name == "photos":
-            return photo.parent.parent.parent / "busted" / "records"
-        return photo.parent / "busted" / "records"
+            return photo.parent / "records"
+        return photo.parent / "photos" / self.id / "records"
 
     def on_capture(self, photo_path: str, context: dict | None = None) -> dict:
         result = self.generate_record(photo_path)

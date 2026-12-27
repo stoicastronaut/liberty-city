@@ -149,7 +149,7 @@ def test_classic_flow_takes_three_photos_and_saves_collage(tmp_path):
         assert client.get(url).status_code == 200
 
     collage_path = (
-        storage.root
+        storage.photos_dir
         / "photoboot-classic"
         / "collage"
         / collage_url.rsplit("/", 1)[-1]
@@ -183,7 +183,7 @@ def test_classic_flow_takes_three_photos_and_saves_collage(tmp_path):
     )
     collage_record = collage_records[0]
     assert collage_record["collage"] == (
-        f"photoboot-classic/collage/{collage_path.name}"
+        f"photos/photoboot-classic/collage/{collage_path.name}"
     )
     assert collage_record["photos"] == [
         url.removeprefix("/api/photos/") for url in photo_urls

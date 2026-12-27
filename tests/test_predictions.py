@@ -39,7 +39,7 @@ def make_mode(tmp_path, seed=7, **kwargs):
 
 
 def read_history(tmp_path):
-    path = tmp_path / "data" / "predictions" / "history.json"
+    path = tmp_path / "data" / "photos" / "predictions" / "history.json"
     return json.loads(path.read_text(encoding="utf-8"))["recent"]
 
 
@@ -202,7 +202,7 @@ def test_capture_generates_a_complete_correlated_fortune_and_preserves_photo(tmp
         assert item["label"]
 
     card = Path(result["card_path"])
-    assert card.parent == tmp_path / "data" / "predictions" / "cards"
+    assert card.parent == tmp_path / "data" / "photos" / "predictions" / "cards"
     assert card.is_file()
     assert result["card_url"] == f"/api/predictions/cards/{card.name}"
     assert digest(photo) == original_digest
@@ -252,10 +252,10 @@ def test_cards_have_unique_names_and_no_temporary_files_remain(tmp_path):
 
     assert first["card_path"] != second["card_path"]
     assert first["prediction_id"] != second["prediction_id"]
-    cards = list((tmp_path / "data" / "predictions" / "cards").glob("*.jpg"))
+    cards = list((tmp_path / "data" / "photos" / "predictions" / "cards").glob("*.jpg"))
     assert len(cards) == 2
-    assert not list((tmp_path / "data" / "predictions").rglob("*.tmp"))
-    assert not list((tmp_path / "data" / "predictions").rglob("*.tmp.jpg"))
+    assert not list((tmp_path / "data" / "photos" / "predictions").rglob("*.tmp"))
+    assert not list((tmp_path / "data" / "photos" / "predictions").rglob("*.tmp.jpg"))
     assert digest(photo) == original_digest
 
 
@@ -278,15 +278,15 @@ def test_recent_history_is_bounded_and_written_atomically(tmp_path):
     prediction_ids = [mode.on_capture(str(photo))["prediction_id"] for _ in range(5)]
 
     assert read_history(tmp_path) == prediction_ids[-3:]
-    history_path = tmp_path / "data" / "predictions" / "history.json"
+    history_path = tmp_path / "data" / "photos" / "predictions" / "history.json"
     assert not list(history_path.parent.glob("*.tmp"))
     assert not list(history_path.parent.glob(".*.tmp"))
 
 
 def test_corrupt_history_is_ignored_and_replaced(tmp_path, caplog):
     photo = make_photo(tmp_path)
-    history_path = tmp_path / "data" / "predictions" / "history.json"
-    history_path.parent.mkdir(parents=True)
+    history_path = tmp_path / "data" / "photos" / "predictions" / "history.json"
+    history_path.parent.mkdir(parents=True, exist_ok=True)
     history_path.write_text("not json", encoding="utf-8")
 
     result = make_mode(tmp_path).on_capture(str(photo))
@@ -332,7 +332,7 @@ def test_card_failure_preserves_original_and_does_not_consume_history(
     photo = make_photo(tmp_path)
     original_digest = digest(photo)
     mode = make_mode(tmp_path)
-    cards_dir = tmp_path / "data" / "predictions" / "cards"
+    cards_dir = tmp_path / "data" / "photos" / "predictions" / "cards"
     original_save = Image.Image.save
 
     def fail_card_save(image, destination, *args, **kwargs):
@@ -346,7 +346,7 @@ def test_card_failure_preserves_original_and_does_not_consume_history(
 
     assert digest(photo) == original_digest
     assert not list(cards_dir.glob("*"))
-    assert not (tmp_path / "data" / "predictions" / "history.json").exists()
+    assert not (tmp_path / "data" / "photos" / "predictions" / "history.json").exists()
 
 
 def test_history_write_failure_does_not_discard_a_finished_card(
@@ -391,9 +391,9 @@ def test_full_fake_camera_flow_saves_serves_and_records_card_exactly_once(tmp_pa
 
     photo_reference = result["photo_url"].removeprefix("/api/photos/")
     photo = storage.photos_dir / photo_reference
-    card = storage.root / "predictions" / "cards" / result["card_url"].rsplit("/", 1)[-1]
+    card = storage.photos_dir / "predictions" / "cards" / result["card_url"].rsplit("/", 1)[-1]
     assert photo.parent == storage.photos_dir / "predictions"
-    assert card.parent == storage.root / "predictions" / "cards"
+    assert card.parent == storage.photos_dir / "predictions" / "cards"
     placeholder = Path(app.static_folder) / "img" / "placeholder.jpg"
     assert photo.read_bytes() == placeholder.read_bytes()
     assert card.read_bytes() != photo.read_bytes()
@@ -461,7 +461,7 @@ def test_existing_countdown_and_result_timeout_control_predictions(tmp_path):
     assert state["completed_captures"] == 1
     result = state["result"]
     assert len(list((storage.photos_dir / "predictions").glob("*.jpg"))) == 1
-    assert len(list((storage.root / "predictions" / "cards").glob("*.jpg"))) == 1
+    assert len(list((storage.photos_dir / "predictions" / "cards").glob("*.jpg"))) == 1
 
     clock.advance(19.9)
     assert client.get("/api/state").get_json()["result"] == result
@@ -472,7 +472,7 @@ def test_existing_countdown_and_result_timeout_control_predictions(tmp_path):
     assert reset["result"] is None
     # Automatic reset never deletes the guest's original or finished card.
     assert len(list((storage.photos_dir / "predictions").glob("*.jpg"))) == 1
-    assert len(list((storage.root / "predictions" / "cards").glob("*.jpg"))) == 1
+    assert len(list((storage.photos_dir / "predictions" / "cards").glob("*.jpg"))) == 1
 
 
 def test_index_and_static_prediction_assets_are_served(tmp_path):

@@ -124,15 +124,18 @@ Make the script executable first: `chmod +x scripts/start-kiosk.sh`.
 
 ## Photos
 
-Captures land in per-mode folders: `data/photos/gta/` for GTA,
-`data/photos/photoboot-classic/` for Classic Photo Booth, and
-`data/photos/frames/` for Frames. Classic saves three
-separate JPEGs per session plus a vertical composite in
-`data/photoboot-classic/collage/`. `data/sessions.jsonl` contains one JSON line
-per captured photo and a final collage record with its relative path and source
-photos. Photo and collage writes use a temporary sibling followed by an atomic
-rename; older flat files in `data/photos/` remain accessible by their existing
-URLs. Frames applies its selected overlay atomically before writing metadata.
+All captures and generated media use `data/photos/<mode-id>/`: `gta`,
+`photoboot-classic`, `frames`, `busted`, `gif-booth`, and `predictions`.
+Originals sit directly in each mode folder. Generated outputs use
+`photoboot-classic/collage/`, `busted/records/`, `gif-booth/gifs/`,
+`gif-booth/thumbnails/`, and `predictions/cards/` beneath the same root.
+Prediction history is preserved at `data/photos/predictions/history.json`.
+
+`data/sessions.jsonl` contains one JSON line per captured photo and generated
+result, with relative paths and source photos. Media writes use a temporary
+sibling followed by an atomic rename. Older flat files in `data/photos/` remain
+accessible by their existing URLs, but new captures always use mode subfolders.
+Frames applies its selected overlay atomically before writing metadata.
 
 ## Frame assets
 

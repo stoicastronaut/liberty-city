@@ -18,14 +18,14 @@ def test_new_photo_paths_use_mode_subfolders(tmp_path):
     assert "_photoboot-classic_" in classic_photo.name
 
 
-def test_new_collage_path_uses_app_collage_folder(tmp_path):
+def test_new_collage_path_uses_mode_collage_folder(tmp_path):
     storage = Storage(tmp_path / "data")
 
     collage = storage.new_collage_path("photoboot-classic")
 
-    assert collage.parent == storage.root / "photoboot-classic" / "collage"
+    assert collage.parent == storage.photos_dir / "photoboot-classic" / "collage"
     assert collage.parent.is_dir()
-    assert storage.photos_dir not in collage.parents
+    assert storage.photos_dir in collage.parents
     assert "_photoboot-classic_collage_" in collage.name
 
 
@@ -39,6 +39,16 @@ def test_mode_id_cannot_escape_storage_directories(tmp_path, mode_id):
         storage.new_collage_path(mode_id)
 
 
+@pytest.mark.parametrize(
+    "subfolder", ["", ".", "..", "../outside", "gta/other", "/tmp/outside", "..\\outside"]
+)
+def test_mode_subfolders_cannot_escape_storage_directories(tmp_path, subfolder):
+    storage = Storage(tmp_path / "data")
+
+    with pytest.raises(ValueError, match="single path component"):
+        storage.mode_dir("gta", subfolder)
+
+
 def test_save_collage_stacks_photographs_vertically_in_order(tmp_path):
     storage = Storage(tmp_path / "data")
     colors = [(240, 20, 20), (20, 220, 20), (20, 20, 240)]
@@ -50,7 +60,7 @@ def test_save_collage_stacks_photographs_vertically_in_order(tmp_path):
 
     collage_path = storage.save_collage("photoboot-classic", paths)
 
-    assert collage_path.parent == storage.root / "photoboot-classic" / "collage"
+    assert collage_path.parent == storage.photos_dir / "photoboot-classic" / "collage"
     assert [path.name for path in collage_path.parent.iterdir()] == [collage_path.name]
     with Image.open(collage_path) as collage:
         assert collage.format == "JPEG"
