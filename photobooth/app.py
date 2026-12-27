@@ -2,11 +2,12 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, send_from_directory, url_for
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory, url_for
 
 from .config import with_defaults
 from .hardware.camera import create_camera
 from .modes import load_modes
+from .modes.gif_booth import GifRecording
 from .state_machine import BoothStateMachine
 from .storage import Storage
 
@@ -18,7 +19,9 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     camera = camera or create_camera(cfg["camera"])
     camera.start()
     storage = storage or Storage(cfg["storage_dir"])
-    modes = load_modes(cfg["modes"])
+    modes = load_modes(
+        cfg["modes"], storage_root=storage.root, storage=storage
+    )
 
     def handle_capture(mode, context=None):
         photo_path = storage.new_photo_path(mode.id)
@@ -29,14 +32,32 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
         else:
             result = mode.on_capture(str(photo_path), context)
         result["photo_url"] = url_for("photo_file", filename=photo_reference)
-        storage.save_metadata(
-            {
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mode": mode.id,
-                "photo": photo_reference,
-                "result": result,
-            }
-        )
+        metadata = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "mode": mode.id,
+            "photo": photo_reference,
+            "result": result,
+        }
+        if mode.id == "busted" and result.get("record_path"):
+            # Only expose files produced in Busted's exact record directory;
+            # never turn an arbitrary path returned by a mode into a URL.
+            record_path = Path(result["record_path"]).expanduser().resolve()
+            records_dir = (storage.root / "busted" / "records").resolve()
+            if record_path.parent != records_dir:
+                raise ValueError("Busted record is outside its storage directory")
+            record_reference = record_path.relative_to(storage.root).as_posix()
+            result["record"] = record_reference
+            result["record_url"] = url_for(
+                "busted_record_file", filename=record_path.name
+            )
+            metadata.update(
+                {
+                    "record_type": "busted_record",
+                    "record": record_reference,
+                    "record_url": result["record_url"],
+                }
+            )
+        storage.save_metadata(metadata)
         return result
 
     def handle_result(mode, captures):
@@ -70,6 +91,7 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
         modes,
         capture_handler=handle_capture,
         result_handler=handle_result,
+        recording_handler=lambda style, stamp: GifRecording(camera, storage, style, stamp),
         countdown_seconds=cfg["countdown_seconds"],
         idle_timeout_seconds=cfg["idle_timeout_seconds"],
         result_timeout_seconds=cfg["result_timeout_seconds"],
@@ -119,9 +141,28 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     def api_begin(mode_id):
         if mode_id not in modes:
             return jsonify({"error": f"unknown mode: {mode_id}"}), 404
-        if not booth.begin_countdown():
+        try:
+            started = booth.begin_countdown(
+                mode_id, request.form.get("style"), request.form.get("stamp") == "on"
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        if not started:
             return jsonify({"error": "invalid transition"}), 409
         return jsonify(booth.snapshot())
+
+    @app.post("/api/modes/gif-booth/again")
+    def api_record_again():
+        if not booth.record_again():
+            return jsonify({"error": "invalid transition"}), 409
+        return jsonify(booth.snapshot())
+
+    @app.get("/api/gif-booth/<folder>/<filename>")
+    def recording_file(folder, filename):
+        suffix = {"gifs": ".gif", "thumbnails": ".jpg"}.get(folder)
+        if not suffix or not filename.endswith(suffix):
+            return jsonify({"error": "unknown recording"}), 404
+        return send_from_directory(storage.root / "gif-booth" / folder, filename)
 
     @app.post("/api/reset")
     def api_reset():
@@ -131,6 +172,43 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     @app.get("/api/photos/<path:filename>")
     def photo_file(filename):
         return send_from_directory(storage.photos_dir, filename)
+
+    prediction_mode = modes.get("predictions")
+    if prediction_mode is not None:
+
+        @app.get("/api/predictions/cards/<path:filename>")
+        def prediction_card_file(filename):
+            cards_dir = prediction_mode.cards_dir.resolve()
+            requested = (cards_dir / filename).resolve()
+            if requested.parent != cards_dir or requested.suffix.lower() != ".jpg":
+                return jsonify({"error": "card not found"}), 404
+            return send_from_directory(cards_dir, requested.name)
+
+    @app.get("/api/busted/records/<path:filename>")
+    def busted_record_file(filename):
+        # Serve only one JPEG filename from Busted's exact record directory.
+        normalized = filename.replace("\\", "/")
+        if (
+            not filename
+            or filename.startswith(".")
+            or normalized != filename
+            or Path(normalized).name != normalized
+            or normalized in {".", ".."}
+            or Path(normalized).suffix.lower() not in {".jpg", ".jpeg"}
+        ):
+            return jsonify({"error": "invalid record filename"}), 404
+        try:
+            records_dir = (storage.root / "busted" / "records").resolve()
+            candidate = (records_dir / filename).resolve()
+        except (OSError, ValueError):
+            return jsonify({"error": "invalid record filename"}), 404
+        if candidate.parent != records_dir or not candidate.is_file():
+            return jsonify({"error": "record not found"}), 404
+        return send_from_directory(
+            records_dir,
+            filename,
+            mimetype="image/jpeg",
+        )
 
     @app.get("/api/collage/<mode_id>/<path:filename>")
     def collage_file(mode_id, filename):

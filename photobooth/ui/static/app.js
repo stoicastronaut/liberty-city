@@ -5,8 +5,8 @@ let lastKey = null;
 let previousState = null;
 let pollPending = false;
 
-async function post(url) {
-  await fetch(url, { method: "POST" });
+async function post(url, body) {
+  await fetch(url, { method: "POST", body });
   lastKey = null;
   await poll();
 }
@@ -35,17 +35,27 @@ function render(state) {
       previousState.mode?.id === state.mode?.id &&
       state.completed_captures > previousState.completed_captures,
   );
+  const predictionPresentation = globalThis.PredictionsUI
+    ? globalThis.PredictionsUI.presentation(state)
+    : { active: false };
+  const predictionPhase = predictionPresentation.active
+    ? `${predictionPresentation.revealed ? "result" : "reveal"}-${predictionPresentation.messageIndex}`
+    : null;
   const key = JSON.stringify([
     state.state,
     state.mode,
+    state.instructions,
     state.result,
     state.completed_captures,
     state.capture_count,
     state.selected_frame_id,
+    state.challenge,
+    state.recording_options,
+    predictionPhase,
   ]);
   if (key !== lastKey) {
     lastKey = key;
-    buildScreen(state, captureJustCompleted);
+    buildScreen(state, captureJustCompleted, predictionPresentation);
   }
   if (state.state === "countdown") {
     const el = document.getElementById("count");
@@ -59,6 +69,7 @@ function render(state) {
       }
     }
   }
+  if (state.state === "recording") updateRecordingClock(state.recording);
   previousState = state;
 }
 
@@ -81,15 +92,18 @@ function setPreview(visible, frameId = null) {
   }
 }
 
-function buildScreen(state, captureJustCompleted = false) {
+function buildScreen(state, captureJustCompleted = false, predictionPresentation = null) {
   document.body.className = "theme-" + (state.mode ? state.mode.id : "default");
-  setPreview(state.state === "countdown", state.selected_frame_id);
+  setPreview(["countdown", "recording"].includes(state.state), state.selected_frame_id);
+  if (state.mode?.id === "gif-booth") return gifBoothScreen(state);
   const feedback = captureJustCompleted ? captureFeedbackScreen(state) : "";
   if (state.state === "attract") return attractScreen();
   if (state.state === "mode_select") return modeSelectScreen(state);
   if (state.state === "intro") return introScreen(state);
   if (state.state === "countdown") return countdownScreen(state, feedback);
-  if (state.state === "result") return resultScreen(state, feedback);
+  if (state.state === "result") {
+    return resultScreen(state, feedback, predictionPresentation);
+  }
 }
 
 function attractScreen() {
@@ -117,7 +131,7 @@ function modeSelectScreen(state) {
   screenEl.innerHTML = `
     <section class="screen">
       <p class="overline">Select an experience</p>
-      <div class="mode-grid">${cards}</div>
+      <div class="mode-grid${state.modes.length >= 4 ? " mode-grid-expanded" : ""}">${cards}</div>
     </section>`;
 }
 
@@ -143,6 +157,13 @@ function framePicker(state) {
 
 function introScreen(state) {
   const i = state.instructions || {};
+  if (state.mode.id === "predictions" && globalThis.PredictionsUI) {
+    screenEl.innerHTML = globalThis.PredictionsUI.introScreen(state);
+    return;
+  }
+  if (state.mode.id === "busted" && typeof bustedIntroScreen === "function") {
+    return bustedIntroScreen(state);
+  }
   if (state.mode.id === "gta") return gtaIntroScreen(state);
   const picker = framePicker(state);
   screenEl.innerHTML = `
@@ -179,6 +200,13 @@ function gtaIntroScreen(state) {
 }
 
 function countdownScreen(state, feedback = "") {
+  if (state.mode.id === "predictions" && globalThis.PredictionsUI) {
+    screenEl.innerHTML = globalThis.PredictionsUI.countdownScreen(state, feedback);
+    return;
+  }
+  if (state.mode.id === "busted" && typeof bustedCountdownScreen === "function") {
+    return bustedCountdownScreen(state, feedback);
+  }
   const progress = state.capture_count > 1
     ? `<p class="shot-progress">Photo ${state.completed_captures + 1} of ${state.capture_count}</p>`
     : "";
@@ -203,7 +231,17 @@ function captureFeedbackScreen(state) {
     </div>`;
 }
 
-function resultScreen(state, feedback = "") {
+function resultScreen(state, feedback = "", predictionPresentation = null) {
+  if (state.mode?.id === "busted" && typeof bustedResultScreen === "function") {
+    return bustedResultScreen(state, feedback);
+  }
+  if (state.mode?.id === "predictions" && globalThis.PredictionsUI) {
+    screenEl.innerHTML = globalThis.PredictionsUI.resultScreen(
+      state.result,
+      predictionPresentation,
+    );
+    return;
+  }
   const r = state.result;
   const c = r.character || {};
   if (c.image_url && r.photo_url) {

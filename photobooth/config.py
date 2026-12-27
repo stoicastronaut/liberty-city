@@ -22,7 +22,14 @@ DEFAULT_CONFIG = {
         "preview_size": [640, 480],
         "capture_size": [1920, 1080],
     },
-    "modes": ["gta", "photoboot-classic", "frames"],
+    "modes": [
+        "gta",
+        "photoboot-classic",
+        "frames",
+        "busted",
+        "gif-booth",
+        "predictions",
+    ],
 }
 
 

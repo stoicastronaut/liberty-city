@@ -158,6 +158,32 @@ body::before {
   justify-content: center;
 }
 
+.mode-grid-expanded {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(90vw, 1240px);
+}
+
+.mode-grid-expanded .mode-card {
+  min-width: 0;
+  justify-content: center;
+  padding: 4vh 2vw;
+}
+
+.mode-grid-expanded .mode-name { font-size: min(4vh, 3.5vw); }
+
+@media (min-aspect-ratio: 4/3) {
+  .mode-grid-expanded:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .mode-grid-expanded { gap: 1.5vh; }
+  .mode-grid-expanded .mode-name { font-size: 4.5vw; }
+  .mode-grid-expanded .mode-cta { font-size: 2.4vw; }
+}
+
 .mode-card {
   position: relative;
   overflow: hidden;

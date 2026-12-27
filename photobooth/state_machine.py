@@ -8,6 +8,8 @@ class BoothStateMachine:
     MODE_SELECT = "mode_select"
     INTRO = "intro"
     COUNTDOWN = "countdown"
+    RECORDING = "recording"
+    ENCODING = "encoding"
     RESULT = "result"
 
     def __init__(
@@ -19,10 +21,15 @@ class BoothStateMachine:
         result_timeout_seconds: float = 20,
         clock: Callable = time.monotonic,
         result_handler: Callable | None = None,
+        recording_handler: Callable | None = None,
     ):
         self.modes = modes
         self.capture_handler = capture_handler
         self.result_handler = result_handler
+        self.recording_handler = recording_handler
+        self._recording = None
+        self._recording_options = None
+        self._instructions = None
         self.countdown_seconds = countdown_seconds
         self.idle_timeout_seconds = idle_timeout_seconds
         self.result_timeout_seconds = result_timeout_seconds
@@ -45,6 +52,15 @@ class BoothStateMachine:
         return max(1, int(getattr(self.mode, "capture_count", 1)))
 
     def _reset_locked(self):
+        if self._recording is not None:
+            self._recording.cancel()
+        if self.mode is not None:
+            end_session = getattr(self.mode, "end_session", None)
+            if end_session is not None:
+                end_session()
+        self._recording = None
+        self._recording_options = None
+        self._instructions = None
         self.state = self.ATTRACT
         self.mode = None
         self.result = None
@@ -72,12 +88,28 @@ class BoothStateMachine:
             if self.state != self.MODE_SELECT:
                 return False
             self.mode = self.modes[mode_id]
-            self.result = None
             self.selected_frame_id = getattr(self.mode, "default_frame_id", None)
-            self.completed_captures = 0
-            self._capture_results = []
-            self.state = self.INTRO
-            self._touch()
+            if getattr(self.mode, "recording_styles", None):
+                self._recording_options = {"style": self.mode.default_style, "stamp": False}
+            self._intro_locked()
+            return True
+
+    def _intro_locked(self):
+        self.result = None
+        self.completed_captures = 0
+        self._capture_results = []
+        start_session = getattr(self.mode, "start_session", None)
+        if start_session is not None:
+            start_session()
+        self._instructions = self.mode.instructions()
+        self.state = self.INTRO
+        self._touch()
+
+    def record_again(self) -> bool:
+        with self._lock:
+            if self.state != self.RESULT or not self._recording_options:
+                return False
+            self._intro_locked()
             return True
 
     def select_frame(self, frame_id: str) -> bool:
@@ -91,10 +123,18 @@ class BoothStateMachine:
             self._touch()
             return True
 
-    def begin_countdown(self) -> bool:
+    def begin_countdown(self, mode_id=None, style=None, stamp=False) -> bool:
         with self._lock:
             if self.state != self.INTRO:
                 return False
+            if mode_id is not None and self.mode.id != mode_id:
+                return False
+            if self._recording_options:
+                if style is None:
+                    style = self._recording_options["style"]
+                if style not in self.mode.recording_styles:
+                    raise ValueError("Unknown animation style")
+                self._recording_options = {"style": style, "stamp": stamp}
             self.result = None
             self.completed_captures = 0
             self._capture_results = []
@@ -122,7 +162,20 @@ class BoothStateMachine:
     def poll(self) -> dict:
         with self._lock:
             now = self.clock()
-            if self.state == self.COUNTDOWN and now >= self._countdown_end:
+            if self._recording is not None:
+                if self._recording.done.is_set():
+                    self.result = self._recording.result
+                    self._recording = None
+                    self.completed_captures = int("error" not in self.result)
+                    self.state = self.RESULT
+                    self._result_at = now
+                elif self._recording.encoding.is_set():
+                    self.state = self.ENCODING
+            elif self.state == self.COUNTDOWN and now >= self._countdown_end:
+                if self._recording_options:
+                    self._recording = self.recording_handler(**self._recording_options)
+                    self.state = self.RECORDING
+                    return self._snapshot_locked(now)
                 if getattr(self.mode, "frames", None):
                     capture = self.capture_handler(
                         self.mode, {"frame_id": self.selected_frame_id}
@@ -178,10 +231,22 @@ class BoothStateMachine:
             ] if self.mode else [],
             "selected_frame_id": self.selected_frame_id,
             "instructions": (
-                self.mode.instructions()
-                if self.state == self.INTRO and self.mode
+                self._instructions
+                if self.mode
+                and (
+                    self.state == self.INTRO
+                    or (
+                        self.state == self.COUNTDOWN
+                        and getattr(
+                            self.mode, "show_instructions_during_countdown", False
+                        )
+                    )
+                )
                 else None
             ),
+            "recording": self._recording.progress() if self._recording else None,
+            "recording_options": self._recording_options,
+            "challenge": self._instructions.get("challenge") if self._recording_options else None,
             "countdown_remaining": remaining,
             "completed_captures": self.completed_captures,
             "capture_count": self._capture_count() if self.mode else None,

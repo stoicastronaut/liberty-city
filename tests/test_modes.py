@@ -4,16 +4,24 @@ import pytest
 
 from photobooth.config import load_config, with_defaults
 from photobooth.modes import load_modes
+from photobooth.modes.busted import BustedMode
 from photobooth.modes.frames import FramesMode
+from photobooth.modes.gif_booth import GifBoothMode
 from photobooth.modes.gta import CHARACTERS, GTAMode
 from photobooth.modes.photoboot_classic import PhotobootClassicMode
+from photobooth.modes.predictions import PredictionsMode
 
 
 def test_registry_loads_builtin_modes():
-    modes = load_modes(["gta", "photoboot-classic", "frames"])
+    modes = load_modes(
+        ["gta", "photoboot-classic", "frames", "busted", "gif-booth", "predictions"]
+    )
     assert isinstance(modes["gta"], GTAMode)
     assert isinstance(modes["photoboot-classic"], PhotobootClassicMode)
     assert isinstance(modes["frames"], FramesMode)
+    assert isinstance(modes["busted"], BustedMode)
+    assert isinstance(modes["gif-booth"], GifBoothMode)
+    assert isinstance(modes["predictions"], PredictionsMode)
 
 
 def test_registry_rejects_unknown_mode():
@@ -104,7 +112,14 @@ def test_classic_mode_takes_three_photos_and_builds_a_collage(tmp_path):
 def test_config_defaults():
     cfg = with_defaults({})
     assert cfg["camera"]["backend"] == "auto"
-    assert cfg["modes"] == ["gta", "photoboot-classic", "frames"]
+    assert cfg["modes"] == [
+        "gta",
+        "photoboot-classic",
+        "frames",
+        "busted",
+        "gif-booth",
+        "predictions",
+    ]
     assert cfg["port"] == 8080
 
 

@@ -60,11 +60,13 @@ test("stream and frame overlays render correctly in every mode", async () => {
       return 1;
     },
   };
-  const source = fs.readFileSync(
-    path.join(__dirname, "../photobooth/ui/static/app.js"),
-    "utf8",
-  );
-  vm.runInNewContext(source, sandbox, { filename: "app.js" });
+  for (const filename of ["gif-booth.js", "app.js"]) {
+    const source = fs.readFileSync(
+      path.join(__dirname, "../photobooth/ui/static", filename),
+      "utf8",
+    );
+    vm.runInNewContext(source, sandbox, { filename });
+  }
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(elements.screen.innerHTML, /LIBERTY CITY/);
 
@@ -296,4 +298,37 @@ test("stream and frame overlays render correctly in every mode", async () => {
   assert.equal(elements.preview.hidden, true);
   assert.equal(elements["frame-overlay"].hidden, true);
   assert.equal(elements["frame-overlay"].getAttribute("src"), null);
+
+  const gif = {
+    mode: { id: "gif-booth", name: "GIF Booth" },
+    challenge: "Dance!",
+    recording_options: { style: "boomerang", stamp: false },
+    completed_captures: 0,
+    capture_count: 1,
+  };
+  await render({
+    ...gif,
+    state: "intro",
+    instructions: {
+      duration: 3,
+      styles: [{ id: "boomerang", name: "Boomerang", description: "Forward and back" }],
+    },
+  });
+  assert.match(elements.screen.innerHTML, /value="boomerang"\s+checked/);
+  await render({ ...gif, state: "countdown", countdown_remaining: 3 });
+  assert.match(elements.screen.innerHTML, /Dance!/);
+  assert.equal(elements.preview.src, "/video_feed");
+  await render({ ...gif, state: "recording", recording: { duration: 3, elapsed: 0 } });
+  assert.equal(elements.preview.hidden, false);
+  assert.match(elements.screen.innerHTML, /Keep moving/);
+  await render({ ...gif, state: "encoding" });
+  assert.equal(elements.preview.src, "");
+  assert.match(elements.screen.innerHTML, /Making your GIF/);
+  await render({
+    ...gif, state: "result", completed_captures: 1,
+    result: { style_name: "Boomerang", gif_url: "/example.gif" },
+  });
+  assert.match(elements.screen.innerHTML, /example\.gif/);
+  assert.match(elements.screen.innerHTML, /Record again/);
+  assert.doesNotMatch(elements.screen.innerHTML, /Photo taken/);
 });

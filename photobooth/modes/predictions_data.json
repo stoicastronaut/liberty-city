@@ -1,0 +1,1110 @@
+{
+  "version": 1,
+  "description": "Curated offline content for Liberty City's 2027 Predictions mode.",
+  "score_bands": {
+    "low": {
+      "min_score": 1,
+      "max_score": 55
+    },
+    "middle": {
+      "min_score": 35,
+      "max_score": 85
+    },
+    "high": {
+      "min_score": 65,
+      "max_score": 100
+    }
+  },
+  "personalities": [
+    "The Chaotic Millionaire",
+    "The Accidental Influencer",
+    "The Romantic Disaster",
+    "The Professional Overthinker",
+    "The Unexpected CEO",
+    "The International Heartbreaker",
+    "The Financial Miracle",
+    "The Airport Regular",
+    "The Main Character",
+    "The Responsible Adult (Allegedly)",
+    "The Retired Party Animal",
+    "The Walking Plot Twist",
+    "The Celestial Menace",
+    "The Lucky Amateur",
+    "The Midnight Romantic",
+    "The Budget Visionary",
+    "The Reluctant Legend",
+    "The Cosmic Overachiever",
+    "The Part-Time Guru",
+    "The Full-Time Plot Twist",
+    "The Impulsive Philanthropist",
+    "The Elegant Disaster",
+    "The Secretly Sensible One",
+    "The Galaxy's Favourite Guest",
+    "The Delayed Flight Philosopher",
+    "The Snack-Funded Genius",
+    "The Unscheduled Icon",
+    "The Moderate Chaos Agent",
+    "The Unexpectedly Prepared",
+    "The Universe's Favourite Mistake"
+  ],
+  "predictions": [
+    {
+      "id": "love-01",
+      "category": "love",
+      "text": "You will mistake a notification for a sign from the universe.",
+      "score": "love",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "love-02",
+      "category": "love",
+      "text": "Your love life will require at least one unsent message.",
+      "score": "love",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "love-03",
+      "category": "love",
+      "text": "You will go on a date and spend most of it discussing parking.",
+      "score": "love",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "love-04",
+      "category": "love",
+      "text": "You will rehearse a romantic speech and then talk about the weather.",
+      "score": "love",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "love-05",
+      "category": "love",
+      "text": "Someone from your past will return. Change your Wi-Fi password.",
+      "score": "love",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "love-06",
+      "category": "love",
+      "text": "You will confuse a shared streaming password with emotional availability.",
+      "score": "love",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "love-07",
+      "category": "love",
+      "text": "Your greatest romance will begin with a shared dislike of another person.",
+      "score": "love",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "love-08",
+      "category": "love",
+      "text": "A chance encounter will begin with an argument about the aux cable.",
+      "score": "love",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "love-09",
+      "category": "love",
+      "text": "Someone will admit they have been thinking about you since the group photo.",
+      "score": "love",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "love-10",
+      "category": "love",
+      "text": "Your most stable relationship will be with someone who brings snacks.",
+      "score": "love",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "love-11",
+      "category": "love",
+      "text": "A friendly message will turn into a very inconvenient crush.",
+      "score": "love",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "love-12",
+      "category": "love",
+      "text": "A harmless flirtation will survive being witnessed by your entire group chat.",
+      "score": "love",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "love-13",
+      "category": "love",
+      "text": "You will meet someone special while complaining about how difficult it is to meet someone special.",
+      "score": "love",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "love-14",
+      "category": "love",
+      "text": "You will meet someone special in a queue neither of you wanted to join.",
+      "score": "love",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "love-15",
+      "category": "love",
+      "text": "A forgotten connection will become the best story you tell at next year's party.",
+      "score": "love",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "love-16",
+      "category": "love",
+      "text": "You will give love a second chance and accidentally upgrade your whole life.",
+      "score": "love",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "love-17",
+      "category": "love",
+      "text": "Someone will choose you without needing a grand gesture.",
+      "score": "love",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "love-18",
+      "category": "love",
+      "text": "You will be loved loudly by someone who remembers the small things.",
+      "score": "love",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "money-01",
+      "category": "money",
+      "text": "One questionable investment will become your entire personality.",
+      "score": "money",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "money-02",
+      "category": "money",
+      "text": "You will check your balance after every small purchase.",
+      "score": "money",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "money-03",
+      "category": "money",
+      "text": "A bargain will convince you to buy something you already own.",
+      "score": "money",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "money-04",
+      "category": "money",
+      "text": "Your budget will survive until the first weekend of January.",
+      "score": "money",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "money-05",
+      "category": "money",
+      "text": "You will call an impulse purchase 'an investment in yourself'.",
+      "score": "money",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "money-06",
+      "category": "money",
+      "text": "A subscription you forgot about will renew with dramatic timing.",
+      "score": "money",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "money-07",
+      "category": "money",
+      "text": "Your bank account will experience character development.",
+      "score": "money",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "money-08",
+      "category": "money",
+      "text": "You will find money in a coat and spend it before remembering which coat.",
+      "score": "money",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "money-09",
+      "category": "money",
+      "text": "A financial plan will last exactly one payday.",
+      "score": "money",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "money-10",
+      "category": "money",
+      "text": "You will become surprisingly good at splitting bills and terrible at paying first.",
+      "score": "money",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "money-11",
+      "category": "money",
+      "text": "One small saving will inspire an unnecessarily complicated spreadsheet.",
+      "score": "money",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "money-12",
+      "category": "money",
+      "text": "You will negotiate a bill and celebrate like you won the lottery.",
+      "score": "money",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "money-13",
+      "category": "money",
+      "text": "You will discover a new source of income and immediately spend it on flights.",
+      "score": "money",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "money-14",
+      "category": "money",
+      "text": "You will make a financially irresponsible decision that somehow changes your life for the better.",
+      "score": "money",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "money-15",
+      "category": "money",
+      "text": "An unexpected refund will arrive precisely when you need it.",
+      "score": "money",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "money-16",
+      "category": "money",
+      "text": "A skill you undervalue will finally pay you properly.",
+      "score": "money",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "money-17",
+      "category": "money",
+      "text": "You will make one sensible financial decision and tell everyone about it.",
+      "score": "money",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "money-18",
+      "category": "money",
+      "text": "Your future self will thank you for a surprisingly painless saving habit.",
+      "score": "money",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "travel-01",
+      "category": "travel",
+      "text": "You will pack three outfits for a weekend and wear the same one throughout.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "travel-02",
+      "category": "travel",
+      "text": "Your luggage will take a more exciting holiday than you.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "travel-03",
+      "category": "travel",
+      "text": "You will arrive at the airport for a flight leaving from the other terminal.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "travel-04",
+      "category": "travel",
+      "text": "A spontaneous trip will be cancelled by your own inability to find your passport.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "travel-05",
+      "category": "travel",
+      "text": "You will plan a dream holiday and then stay home to recover from planning it.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "travel-06",
+      "category": "travel",
+      "text": "Your nearest adventure will be a train stop you have never visited.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "travel-07",
+      "category": "travel",
+      "text": "You will spend more time planning holidays than working.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "travel-08",
+      "category": "travel",
+      "text": "A delayed train will introduce you to your favourite café of the year.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "travel-09",
+      "category": "travel",
+      "text": "You will take a day trip and return with a new personality trait.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "travel-10",
+      "category": "travel",
+      "text": "A wrong turn will become the best part of your itinerary.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "travel-11",
+      "category": "travel",
+      "text": "You will finally use the travel adapter you bought years ago.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "travel-12",
+      "category": "travel",
+      "text": "Someone will invite you somewhere and you will surprisingly say yes.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "travel-13",
+      "category": "travel",
+      "text": "You will book a spontaneous trip that becomes your favourite memory.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "travel-14",
+      "category": "travel",
+      "text": "You will visit a country you currently couldn't locate on a map.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "travel-15",
+      "category": "travel",
+      "text": "A last-minute seat will become a story you tell for years.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "travel-16",
+      "category": "travel",
+      "text": "You will watch the sunrise somewhere worth waking up for.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "travel-17",
+      "category": "travel",
+      "text": "A local stranger will recommend the meal you remember most.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "travel-18",
+      "category": "travel",
+      "text": "Your 2027 journey will give you a story no itinerary could plan.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "life-01",
+      "category": "life",
+      "text": "You will buy another notebook instead of using the eleven you already own.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "life-02",
+      "category": "life",
+      "text": "Your New Year's resolution will be quietly renamed a long-term aspiration.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "life-03",
+      "category": "life",
+      "text": "You will alphabetise your cables instead of dealing with your inbox.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "life-04",
+      "category": "life",
+      "text": "A simple task will develop a surprisingly elaborate avoidance strategy.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "life-05",
+      "category": "life",
+      "text": "You will attend a wellness class and spend it thinking about dinner.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "life-06",
+      "category": "life",
+      "text": "Your houseplants will file a formal complaint through their leaves.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "life-07",
+      "category": "life",
+      "text": "You will become surprisingly passionate about something incredibly boring.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "life-08",
+      "category": "life",
+      "text": "You will receive life-changing advice from someone who absolutely shouldn't be giving advice.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "life-09",
+      "category": "life",
+      "text": "You will keep a promise to yourself for almost two whole weeks.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "life-10",
+      "category": "life",
+      "text": "An ordinary Tuesday will quietly become a turning point.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "life-11",
+      "category": "life",
+      "text": "You will delete an old draft and feel inexplicably lighter.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "life-12",
+      "category": "life",
+      "text": "A small boundary will save you from a very large headache.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "life-13",
+      "category": "life",
+      "text": "You will finally start that hobby you bought all the equipment for.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "life-14",
+      "category": "life",
+      "text": "You will finish something you started with enormous confidence last year.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "life-15",
+      "category": "life",
+      "text": "An unexpected opportunity will reward your most underrated quality.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "life-16",
+      "category": "life",
+      "text": "You will become the person your friends call when plans need saving.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "life-17",
+      "category": "life",
+      "text": "A difficult conversation will leave you wiser and unexpectedly proud.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "life-18",
+      "category": "life",
+      "text": "Your 2027 will contain one achievement that currently sounds ridiculous.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "luck-01",
+      "category": "luck",
+      "text": "You will find the perfect parking space just as you decide not to drive.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "luck-02",
+      "category": "luck",
+      "text": "Every queue you join will move except the one beside you.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "luck-03",
+      "category": "luck",
+      "text": "You will win a raffle for something you cannot use.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "luck-04",
+      "category": "luck",
+      "text": "Your lucky coin will land under the one machine that is out of order.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "luck-05",
+      "category": "luck",
+      "text": "A five-minute shortcut will add twenty minutes to your journey.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "luck-06",
+      "category": "luck",
+      "text": "You will be early for everything except the one thing that matters.",
+      "score": "luck",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "luck-07",
+      "category": "luck",
+      "text": "A cancelled plan will leave room for a better accident.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "luck-08",
+      "category": "luck",
+      "text": "You will find exactly what you lost in the last place you check.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "luck-09",
+      "category": "luck",
+      "text": "A stranger's recommendation will be unusually good.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "luck-10",
+      "category": "luck",
+      "text": "Your lucky day will arrive disguised as an errand.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "luck-11",
+      "category": "luck",
+      "text": "You will miss one opportunity and notice a better one nearby.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "luck-12",
+      "category": "luck",
+      "text": "A small coincidence will feel personally addressed to you.",
+      "score": "luck",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "luck-13",
+      "category": "luck",
+      "text": "An unexpected yes will open a door you had stopped knocking on.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "luck-14",
+      "category": "luck",
+      "text": "You will be in the right place with exactly the right ridiculous story.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "luck-15",
+      "category": "luck",
+      "text": "A risky guess will land in your favour.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "luck-16",
+      "category": "luck",
+      "text": "Your timing will be impeccable when it matters most.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "luck-17",
+      "category": "luck",
+      "text": "A fortunate encounter will cost nothing and change your week.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "luck-18",
+      "category": "luck",
+      "text": "The universe will owe you one and pay up with interest.",
+      "score": "luck",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "drama-01",
+      "category": "drama",
+      "text": "Your biggest scandal will involve a mildly controversial sandwich.",
+      "score": "drama",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "drama-02",
+      "category": "drama",
+      "text": "You will start a group-chat saga and forget how it began.",
+      "score": "drama",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "drama-03",
+      "category": "drama",
+      "text": "A dramatic pause will be ruined by your phone alarm.",
+      "score": "drama",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "drama-04",
+      "category": "drama",
+      "text": "Your enemy will be a printer with no personal knowledge of you.",
+      "score": "drama",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "drama-05",
+      "category": "drama",
+      "text": "You will rehearse a confrontation and then send a thumbs-up.",
+      "score": "drama",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "drama-06",
+      "category": "drama",
+      "text": "The plot twist will be that everyone was simply hungry.",
+      "score": "drama",
+      "band": "low",
+      "min_score": 1,
+      "max_score": 55
+    },
+    {
+      "id": "drama-07",
+      "category": "drama",
+      "text": "An old disagreement will return with new and unnecessary confidence.",
+      "score": "drama",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "drama-08",
+      "category": "drama",
+      "text": "You will become the unexpected mediator in someone else's saga.",
+      "score": "drama",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "drama-09",
+      "category": "drama",
+      "text": "A harmless rumour will give you a surprisingly good storyline.",
+      "score": "drama",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "drama-10",
+      "category": "drama",
+      "text": "Your dramatic entrance will be undermined by a door that will not open.",
+      "score": "drama",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "drama-11",
+      "category": "drama",
+      "text": "Someone will misunderstand your silence and create a three-act response.",
+      "score": "drama",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "drama-12",
+      "category": "drama",
+      "text": "You will deny starting drama while clearly enjoying the audience.",
+      "score": "drama",
+      "band": "middle",
+      "min_score": 35,
+      "max_score": 85
+    },
+    {
+      "id": "drama-13",
+      "category": "drama",
+      "text": "Your main-character moment will require minimal effort and maximum lighting.",
+      "score": "drama",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "drama-14",
+      "category": "drama",
+      "text": "A legendary exit will be remembered long after the party ends.",
+      "score": "drama",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "drama-15",
+      "category": "drama",
+      "text": "You will turn a minor inconvenience into an award-worthy performance.",
+      "score": "drama",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "drama-16",
+      "category": "drama",
+      "text": "The group chat will nominate you for a drama award you did not want.",
+      "score": "drama",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "drama-17",
+      "category": "drama",
+      "text": "Your 2027 plot twist will make everyone ask who wrote your life.",
+      "score": "drama",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    },
+    {
+      "id": "drama-18",
+      "category": "drama",
+      "text": "You will survive the drama and still insist it was everyone else's fault.",
+      "score": "drama",
+      "band": "high",
+      "min_score": 65,
+      "max_score": 100
+    }
+  ],
+  "attributes": {
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "lucky_colours": [
+      "Gold",
+      "Midnight blue",
+      "Deep purple",
+      "Silver",
+      "Crimson",
+      "Emerald",
+      "Electric blue",
+      "Champagne",
+      "Violet",
+      "Rose gold",
+      "Midnight black",
+      "Celestial white"
+    ],
+    "biggest_threats": [
+      "Your online shopping cart",
+      "Your own group chat",
+      "A charger with trust issues",
+      "The last slice of pizza",
+      "An unrealistic sleep schedule",
+      "Your browser history",
+      "A song you cannot stop playing",
+      "The buffet's second lap",
+      "A missing left shoe",
+      "Your camera roll",
+      "One more email",
+      "The concept of Monday"
+    ],
+    "unexpected_talents": [
+      "Parallel parking under pressure",
+      "Remembering everyone's coffee order",
+      "Finding the aux cable",
+      "Turning leftovers into dinner",
+      "Predicting when the microwave will beep",
+      "Making awkward silence worse",
+      "Assembling furniture without instructions",
+      "Finding the best seat in any room",
+      "Remembering song lyrics incorrectly",
+      "Negotiating with hotel Wi-Fi",
+      "Spotting a celebrity in a crowd",
+      "Keeping a straight face during karaoke"
+    ],
+    "achievements": [
+      "Finally finishing a book",
+      "Keeping a plant alive",
+      "Making the group chat agree",
+      "Running for a bus and catching it",
+      "Cooking one reliable meal",
+      "Learning a dance move",
+      "Reading the terms and conditions",
+      "Remembering a birthday",
+      "Surviving a family video call",
+      "Organising a drawer",
+      "Saying no without apologising",
+      "Becoming the designated adult"
+    ],
+    "mottos": [
+      "Trust the plot twist.",
+      "Main character, minimal effort.",
+      "Spend the money. Make the memory.",
+      "No thoughts, just vibes.",
+      "Romance the unexpected.",
+      "Hydrate like it is your job.",
+      "Leave before the sequel.",
+      "Be weird. Be wonderful.",
+      "The budget is more of a vibe.",
+      "Say yes to the strange invitation.",
+      "Done is better than dramatic.",
+      "Let the universe handle the group chat."
+    ]
+  }
+}
