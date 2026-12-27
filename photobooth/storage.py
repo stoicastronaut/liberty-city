@@ -3,6 +3,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from PIL import Image, ImageOps
+
 
 class Storage:
     def __init__(self, root):
@@ -10,10 +12,73 @@ class Storage:
         self.photos_dir = self.root / "photos"
         self.photos_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def _validate_mode_id(mode_id: str) -> None:
+        if not mode_id or mode_id in {".", ".."} or Path(mode_id).name != mode_id:
+            raise ValueError("mode_id must be a single path component")
+
     def new_photo_path(self, mode_id: str) -> Path:
+        self._validate_mode_id(mode_id)
+        mode_dir = self.photos_dir / mode_id
+        mode_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         unique = uuid.uuid4().hex[:8]
-        return self.photos_dir / f"{stamp}_{mode_id}_{unique}.jpg"
+        return mode_dir / f"{stamp}_{mode_id}_{unique}.jpg"
+
+    def collage_dir(self, mode_id: str) -> Path:
+        self._validate_mode_id(mode_id)
+        return self.root / mode_id / "collage"
+
+    def new_collage_path(self, mode_id: str) -> Path:
+        collage_dir = self.collage_dir(mode_id)
+        collage_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+        unique = uuid.uuid4().hex[:8]
+        return collage_dir / f"{stamp}_{mode_id}_collage_{unique}.jpg"
+
+    def save_collage(self, mode_id: str, photo_paths) -> Path:
+        paths = [Path(path) for path in photo_paths]
+        if not paths:
+            raise ValueError("at least one photo is required to build a collage")
+
+        images = []
+        for path in paths:
+            with Image.open(path) as source:
+                images.append(ImageOps.exif_transpose(source).convert("RGB"))
+
+        tile_size = images[0].size
+        tile_width, tile_height = tile_size
+        border = max(16, tile_width // 40)
+        gap = max(8, tile_width // 80)
+        canvas = Image.new(
+            "RGB",
+            (
+                tile_width + 2 * border,
+                tile_height * len(images) + gap * (len(images) - 1) + 2 * border,
+            ),
+            (245, 237, 224),
+        )
+
+        for index, image in enumerate(images):
+            tile = ImageOps.fit(
+                image, tile_size, method=Image.Resampling.LANCZOS
+            )
+            canvas.paste(tile, (border, border + index * (tile_height + gap)))
+            tile.close()
+        for image in images:
+            image.close()
+
+        destination = self.new_collage_path(mode_id)
+        temporary = destination.with_name(
+            f".{destination.stem}.{uuid.uuid4().hex[:8]}.tmp.jpg"
+        )
+        try:
+            canvas.save(temporary, format="JPEG", quality=95)
+            temporary.replace(destination)
+        finally:
+            temporary.unlink(missing_ok=True)
+            canvas.close()
+        return destination
 
     def save_metadata(self, record: dict) -> None:
         self.root.mkdir(parents=True, exist_ok=True)

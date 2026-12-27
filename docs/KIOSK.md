@@ -124,6 +124,24 @@ Make the script executable first: `chmod +x scripts/start-kiosk.sh`.
 
 ## Photos
 
-Captures land in `data/photos/` with one JSON line per session in
-`data/sessions.jsonl` (timestamp, mode, character, photo filename). Photo
-writes use a temporary sibling followed by an atomic rename.
+Captures land in per-mode folders: `data/photos/gta/` for GTA,
+`data/photos/photoboot-classic/` for Classic Photo Booth, and
+`data/photos/frames/` for Frames. Classic saves three
+separate JPEGs per session plus a vertical composite in
+`data/photoboot-classic/collage/`. `data/sessions.jsonl` contains one JSON line
+per captured photo and a final collage record with its relative path and source
+photos. Photo and collage writes use a temporary sibling followed by an atomic
+rename; older flat files in `data/photos/` remain accessible by their existing
+URLs. Frames applies its selected overlay atomically before writing metadata.
+
+## Frame assets
+
+The six built-in designs have transparent PNG overlays and JPEG selection
+thumbnails in `photobooth/ui/static/frames/`. After changing the artwork in
+`scripts/generate_frames.py`, regenerate both with:
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/generate_frames.py
+```
+
+The same PNG is used for the live countdown overlay and the saved composite.

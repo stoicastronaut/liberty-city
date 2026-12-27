@@ -3,9 +3,20 @@
 A Python-based, mode-extensible photo booth for NYE, running on a Raspberry Pi 5
 with a Pi Camera Module and a touchscreen in Chromium kiosk mode.
 
-First mode: **"Which GTA character are you?"** — snap a photo, get a random
-GTA character with a themed result card. More modes plug in without touching
-the core app.
+Built-in modes:
+
+- **Which GTA character are you?** — see your photo alongside a random GTA VI
+  character. For a single face, the booth uses a local appearance-based gender
+  estimate to choose a character pool. Missing faces, group photos, low confidence
+  (below 75%) or unavailable models trigger a draw from the full cast.
+- **Classic Photo Booth** — take three photos, each with its own three-second
+  countdown, then see a vertical collage and save it under
+  `data/photoboot-classic/collage/`.
+- **Frames** — choose from 2027, Fireworks, Vice Neon, Gold Confetti, Wildflower,
+  or Minimal White. The selected frame appears over the live countdown preview
+  and is composited into the saved JPEG.
+
+More modes can plug in without changing the core app.
 
 ## Stack
 
@@ -18,11 +29,13 @@ the core app.
 
 ## Status
 
-Vertical slice working: GTA mode end-to-end (preview → countdown → capture →
-random character result card). The OV5647 backend is hardware-checked at
-1920×1080 with the owner's verified GBRG demosaic, horizontal flip, and gamma
-correction. See [docs/PLAN.md](docs/PLAN.md) for the spec and
-[docs/KIOSK.md](docs/KIOSK.md) for the Pi setup.
+The built-in flows are working: GTA captures one photo and returns a random
+character; Classic captures three photos with a fresh countdown before each,
+then displays and saves a vertical collage; Frames composites a selectable design
+into one saved JPEG. Real Pi tests verified 1920×1080 JPEGs in the per-mode
+folders and full three-second classic countdown intervals. See
+[docs/PLAN.md](docs/PLAN.md) for the spec and [docs/KIOSK.md](docs/KIOSK.md)
+for the Pi setup.
 
 ## Run on the Pi and open on a Mac
 
@@ -44,6 +57,8 @@ Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 ```bash
 uv sync
 uv run pytest
+# Optional UI regression test, when Node.js is installed:
+node --test tests/test_ui.js
 ```
 
 For hardware-free UI development, set `camera.backend: fake`,
@@ -52,6 +67,22 @@ For hardware-free UI development, set `camera.backend: fake`,
 ```bash
 uv run python run.py     # http://127.0.0.1:8080
 ```
+
+GTA matching uses the Pi's system OpenCV, or `uv sync --group opencv` for a
+standalone environment. The booth runs both models offline and discards face
+crops and predictions after drawing a character. The photo and character result
+are saved as usual. See [model sources and licenses](photobooth/models/README.md).
+
+### Debug GTA matches
+
+Append `--debug` to the usual launch command, e.g. `uv run python run.py --debug`.
+The terminal shows the photo filename, face count, detection score, crop size,
+female and male model scores, and the final character draw. The scores are
+logged only in debug mode and stay out of the session records.
+
+Look for `pool=men` or `pool=women` to see which group the model selected.
+With `pool=all`, the preceding `reason=` explains the fallback. For example,
+`low_confidence` means both scores were below 75% and any character could win.
 
 ### Optional Mac-local camera
 

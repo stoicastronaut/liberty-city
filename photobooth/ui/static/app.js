@@ -1,6 +1,9 @@
 const screenEl = document.getElementById("screen");
 const previewEl = document.getElementById("preview");
+const frameOverlayEl = document.getElementById("frame-overlay");
 let lastKey = null;
+let previousState = null;
+let pollPending = false;
 
 async function post(url) {
   await fetch(url, { method: "POST" });
@@ -9,23 +12,40 @@ async function post(url) {
 }
 
 async function poll() {
+  if (pollPending) return;
+  pollPending = true;
   try {
     const res = await fetch("/api/state");
     const state = await res.json();
     render(state);
   } catch (err) {
     lastKey = null;
+    previousState = null;
     setPreview(false);
     screenEl.innerHTML =
       '<section class="screen"><p class="error">Backend connection lost. Retrying...</p></section>';
+  } finally {
+    pollPending = false;
   }
 }
 
 function render(state) {
-  const key = JSON.stringify([state.state, state.mode, state.result]);
+  const captureJustCompleted = Boolean(
+    previousState &&
+      previousState.mode?.id === state.mode?.id &&
+      state.completed_captures > previousState.completed_captures,
+  );
+  const key = JSON.stringify([
+    state.state,
+    state.mode,
+    state.result,
+    state.completed_captures,
+    state.capture_count,
+    state.selected_frame_id,
+  ]);
   if (key !== lastKey) {
     lastKey = key;
-    buildScreen(state);
+    buildScreen(state, captureJustCompleted);
   }
   if (state.state === "countdown") {
     const el = document.getElementById("count");
@@ -39,26 +59,37 @@ function render(state) {
       }
     }
   }
+  previousState = state;
 }
 
-function setPreview(visible) {
+function setPreview(visible, frameId = null) {
+  previewEl.hidden = !visible;
   if (visible) {
-    previewEl.hidden = false;
     if (!previewEl.getAttribute("src")) previewEl.src = "/video_feed";
   } else {
-    previewEl.hidden = true;
     previewEl.removeAttribute("src");
+  }
+
+  if (!frameOverlayEl) return;
+  const showFrame = visible && Boolean(frameId);
+  frameOverlayEl.hidden = !showFrame;
+  if (showFrame) {
+    const src = `/static/frames/${frameId}.png`;
+    if (frameOverlayEl.getAttribute("src") !== src) frameOverlayEl.src = src;
+  } else {
+    frameOverlayEl.removeAttribute("src");
   }
 }
 
-function buildScreen(state) {
+function buildScreen(state, captureJustCompleted = false) {
   document.body.className = "theme-" + (state.mode ? state.mode.id : "default");
-  setPreview(state.state === "intro" || state.state === "countdown");
+  setPreview(state.state === "countdown", state.selected_frame_id);
+  const feedback = captureJustCompleted ? captureFeedbackScreen(state) : "";
   if (state.state === "attract") return attractScreen();
   if (state.state === "mode_select") return modeSelectScreen(state);
   if (state.state === "intro") return introScreen(state);
-  if (state.state === "countdown") return countdownScreen(state);
-  if (state.state === "result") return resultScreen(state);
+  if (state.state === "countdown") return countdownScreen(state, feedback);
+  if (state.state === "result") return resultScreen(state, feedback);
 }
 
 function attractScreen() {
@@ -90,15 +121,38 @@ function modeSelectScreen(state) {
     </section>`;
 }
 
+function framePicker(state) {
+  const frames = state.frames || [];
+  if (!frames.length) return "";
+  const cards = frames.map((frame) => {
+    const selected = frame.id === state.selected_frame_id;
+    return `
+      <button type="button" class="frame-card${selected ? " selected" : ""}"
+        onclick="post('/api/modes/${state.mode.id}/frames/${frame.id}/select')"
+        aria-pressed="${selected}">
+        <img src="/static/frames/${frame.id}.jpg" alt="${frame.name} frame preview" draggable="false">
+        <span>${frame.name}</span>
+      </button>`;
+  }).join("");
+  return `
+    <div class="frame-picker">
+      <p class="frame-picker-label">Choose your frame</p>
+      <div class="frame-grid" role="group" aria-label="Available frames">${cards}</div>
+    </div>`;
+}
+
 function introScreen(state) {
   const i = state.instructions || {};
+  if (state.mode.id === "gta") return gtaIntroScreen(state);
+  const picker = framePicker(state);
   screenEl.innerHTML = `
     <section class="screen intro">
-      <div class="panel">
+      <div class="${picker ? "panel frames-panel" : "panel"}">
         <p class="overline">Now playing</p>
         <h1>${state.mode.name}</h1>
         <p class="tagline gradient-text">${i.tagline || ""}</p>
         <p class="details">${i.details || ""}</p>
+        ${picker}
         <div class="actions">
           <button class="big-button" onclick="post('/api/modes/${state.mode.id}/begin')">Start countdown</button>
           <button class="link-button" onclick="post('/api/reset')">Back</button>
@@ -107,29 +161,101 @@ function introScreen(state) {
     </section>`;
 }
 
-function countdownScreen(state) {
+function gtaIntroScreen(state) {
+  const { tagline, details } = state.instructions;
   screenEl.innerHTML = `
-    <section class="screen countdown">
-      <p class="overline">Get ready</p>
-      <div id="count" class="count gradient-text">${Math.max(1, Math.ceil(state.countdown_remaining))}</div>
-      <p class="hint">Smile for the camera</p>
+    <section class="screen intro">
+      <div class="panel gta-panel">
+        <div class="gta-poster"></div>
+        <div class="gta-options">
+          <p class="overline">${tagline}</p>
+          <h1>${state.mode.name}</h1>
+          <p class="details">${details}</p>
+          <button class="big-button" onclick="post('/api/modes/gta/begin')">Start countdown</button>
+          <button type="button" class="link-button" onclick="post('/api/reset')">Back</button>
+        </div>
+      </div>
     </section>`;
 }
 
-function resultScreen(state) {
+function countdownScreen(state, feedback = "") {
+  const progress = state.capture_count > 1
+    ? `<p class="shot-progress">Photo ${state.completed_captures + 1} of ${state.capture_count}</p>`
+    : "";
+  screenEl.innerHTML = `
+    <section class="screen countdown">
+      <p class="overline">Get ready</p>
+      ${progress}
+      <div id="count" class="count gradient-text">${Math.max(1, Math.ceil(state.countdown_remaining))}</div>
+      <p class="hint">Smile for the camera</p>
+      ${feedback}
+    </section>`;
+}
+
+function captureFeedbackScreen(state) {
+  const message = state.capture_count > 1
+    ? `Photo ${state.completed_captures} of ${state.capture_count} taken!`
+    : "Photo taken!";
+  return `
+    <div class="capture-feedback" role="status" aria-live="assertive">
+      <div class="capture-flash"></div>
+      <p class="capture-message">${message}</p>
+    </div>`;
+}
+
+function resultScreen(state, feedback = "") {
   const r = state.result;
   const c = r.character || {};
+  if (c.image_url && r.photo_url) {
+    screenEl.innerHTML = `
+      <section class="screen result gta-result">
+        <header>
+          <p class="overline">${r.headline}</p>
+          <h1 class="character gradient-text">${c.name}</h1>
+        </header>
+        <div class="match-photos">
+          <figure>
+            <img src="${r.photo_url}" alt="your photo">
+            <figcaption>You</figcaption>
+          </figure>
+          <figure>
+            <img src="${c.image_url}" alt="${c.name}">
+            <figcaption>${c.game}</figcaption>
+          </figure>
+        </div>
+        <p class="quote">${c.quote}</p>
+        <button class="big-button" onclick="post('/api/reset')">Done</button>
+        <p class="hint">Auto-resets for the next guest</p>
+        ${feedback}
+      </section>`;
+    return;
+  }
+  const photoUrls = r.photo_urls || (r.photo_url ? [r.photo_url] : []);
+  const isCollage = photoUrls.length > 1;
+  const photos = photoUrls.length === 1
+    ? `<div class="photo-frame"><img src="${photoUrls[0]}" alt="your photo"></div>`
+    : isCollage
+      ? `<div class="photo-collage" aria-label="Your photo collage">${photoUrls.map((url, index) =>
+          `<div class="photo-frame"><img src="${url}" alt="photo ${index + 1} of ${photoUrls.length}"></div>`
+        ).join("")}</div>`
+      : "";
+  const character = c.name
+    ? `<h1 class="character gradient-text">${c.name}</h1><p class="game">${c.game || ""}</p>`
+    : "";
+  const frameName = r.frame_name ? `<p class="game">${r.frame_name}</p>` : "";
+  const quote = c.quote ? `<p class="quote">&ldquo;${c.quote}&rdquo;</p>` : "";
   screenEl.innerHTML = `
-    <section class="screen result">
+    <section class="screen result${isCollage ? " collage-result" : ""}">
       <p class="overline">${r.headline || ""}</p>
-      <div class="photo-frame"><img src="${r.photo_url}" alt="your photo"></div>
-      <h1 class="character gradient-text">${c.name || ""}</h1>
-      <p class="game">${c.game || ""}</p>
-      <p class="quote">&ldquo;${c.quote || ""}&rdquo;</p>
+      ${photos}
+      ${frameName}
+      ${character}
+      ${quote}
       <div class="actions">
         <button class="big-button" onclick="post('/api/reset')">Done</button>
       </div>
       <p class="hint">Auto-resets for the next guest</p>
+      ${feedback}
     </section>`;
 }
 

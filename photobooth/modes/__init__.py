@@ -1,7 +1,13 @@
 from .base import Mode
+from .frames import FramesMode
 from .gta import GTAMode
+from .photoboot_classic import PhotobootClassicMode
 
-BUILTIN_MODES = {GTAMode.id: GTAMode}
+BUILTIN_MODES = {
+    GTAMode.id: GTAMode,
+    PhotobootClassicMode.id: PhotobootClassicMode,
+    FramesMode.id: FramesMode,
+}
 
 
 def load_modes(mode_ids) -> dict:
