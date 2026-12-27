@@ -1,13 +1,33 @@
-host: 127.0.0.1
+host: 0.0.0.0
 port: 8080
 countdown_seconds: 3
 idle_timeout_seconds: 30
 result_timeout_seconds: 20
 storage_dir: data
+mdns:
+  enabled: true
+  name: Liberty City Photo Booth
+  # By default, advertise the primary LAN address at <hostname>.local.
+  # server: tsa.local
+  # address: 192.168.178.53
 camera:
-  backend: auto # auto | picamera2 | opencv | fake
+  backend: ov5647 # auto | picamera2 | ov5647 | opencv | fake
   index: 0 # camera index for the opencv backend
-  preview_size: [640, 480]
+  preview_size: [640, 360]
   capture_size: [1920, 1080]
+  framerate: 30
+  preview_quality: 65
+  capture_quality: 95
+  hflip: true
+  gamma: 1.8
+  contrast: 1.05
+  saturation: 1.25
+  warmup: 1.0
+  media_device: /dev/media0
+  video_device: /dev/video0
+  sensor_entity: ov5647 11-0036
+  sensor_device: /dev/v4l-subdev2
+  # media_ctl and v4l2_ctl are found on PATH. See docs/KIOSK.md for the
+  # temporary tool path on this Pi or the permanent v4l-utils installation.
 modes:
   - gta

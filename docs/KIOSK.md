@@ -1,63 +1,122 @@
-# Running the kiosk on the Pi
+# Running the photo booth on the Pi
 
-Tested target: Raspberry Pi 5, Raspberry Pi OS Bookworm, Pi Camera Module
-(Camera Module 3 or HQ camera), USB or DSI touchscreen.
+Tested target: Raspberry Pi 5 Model B, Ubuntu 26.04 aarch64, hostname `tsa`,
+with an **OV5647 on CAM1** using the `rp1-cfe` driver. This is not the
+IMX708/Camera Module 3 path, and `rpicam-vid`/Picamera2 must not be substituted
+for the raw backend on this system.
 
 ## 1. System packages
 
+The permanent installation is:
+
 ```bash
 sudo apt update
-sudo apt install -y python3-picamera2 python3-pil chromium
+sudo apt install -y v4l-utils python3-opencv python3-numpy python3-pil \
+  chromium avahi-daemon
+sudo systemctl enable --now avahi-daemon
 ```
+
+On the current Pi, `media-ctl` and `v4l2-ctl` have instead been extracted under
+`/tmp/v4l-utils-local/root/usr/bin`. That directory is temporary and may be
+deleted by a reboot. Until the apt packages are installed, prefix commands with:
+
+```bash
+export PATH=/tmp/v4l-utils-local/root/usr/bin:$PATH
+```
+
+Do not delete those tools while another camera command is using them.
 
 ## 2. App setup
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then
-create the venv with access to system packages and sync the locked
-dependencies:
+create the venv from **system Python** so it can import the apt-installed
+OpenCV and NumPy:
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-cd ~/liberty-city
-uv venv --system-site-packages
-uv sync
+cd /home/thestoicastronaut/projects/liberty-city
+uv venv --clear --python /usr/bin/python3 --system-site-packages
+uv sync --python /usr/bin/python3
 ```
 
-`--system-site-packages` lets the venv see the apt-installed Picamera2;
-`uv sync` installs the versions pinned in `uv.lock` into `.venv`.
+Confirm the interpreter can see the camera dependencies:
 
-## 3. Configuration
+```bash
+uv run --python /usr/bin/python3 python -c 'import cv2, numpy; print(cv2.__version__)'
+```
 
-Edit `config.yaml`:
+## 3. Camera and network configuration
 
-- `camera.backend: auto` uses the real Pi camera; set `fake` to rehearse
-  without hardware, or `picamera2` to fail loudly if the camera is missing.
-- `modes:` lists enabled modes; add new mode ids here as they are built.
-- `countdown_seconds`, `idle_timeout_seconds`, `result_timeout_seconds` tune
-  the booth flow.
+The tracked `config.yaml` selects:
 
-## 4. Run the backend as a service
+- `camera.backend: ov5647` explicitly; `auto` could incorrectly choose
+  Picamera2 or OpenCV on this driver stack.
+- `/dev/media0`, `/dev/video0`, sensor entity `ov5647 11-0036`, and
+  `/dev/v4l-subdev2`.
+- RAW10 `SGBRG10_1X10` / packed `pGAA` and the verified
+  `COLOR_BayerGBRG2BGR` demosaic, followed by horizontal flip and configurable
+  colour processing. The current richer-color settings are gamma `1.8`,
+  contrast `1.05`, and saturation `1.25`; these replace gamma `2.2`, which
+  measured brighter but substantially washed out saturation.
+- A fixed 1920×1080 capture and 640×360 preview. Captures use the same
+  orientation and colour transform as the preview.
+- `host: 0.0.0.0`, port `8080`, and mDNS enabled. This exposes the
+  unauthenticated booth controls and photos to the local network; use it only
+  on a trusted LAN/firewall.
+
+`framerate` caps processed output; it does not negotiate sensor FPS. The raw
+reader drops older frames before conversion so a slow consumer does not build
+up a stale-frame backlog. CSI ribbon cables are not hot-pluggable: power off
+before changing one and reboot after connecting a camera.
+
+## 4. Run and connect from the Mac
+
+```bash
+cd /home/thestoicastronaut/projects/liberty-city
+PATH=/tmp/v4l-utils-local/root/usr/bin:$PATH \
+  uv run --python /usr/bin/python3 python run.py
+```
+
+Once the permanent V4L tools are installed, the `PATH=` prefix is unnecessary.
+Open **<http://tsa.local:8080>** on the Mac. Avahi owns the `tsa.local` name;
+the app advertises **Liberty City Photo Booth** as `_http._tcp.local.` on port
+8080. The current numeric fallback is <http://192.168.178.53:8080>, but DHCP
+can change it.
+
+On the Mac, discover the service with:
+
+```bash
+dns-sd -B _http._tcp local.
+dns-sd -L "Liberty City Photo Booth" _http._tcp local.
+```
+
+The local kiosk can still use `http://127.0.0.1:8080`.
+
+## 5. Optional systemd service
+
+Review `scripts/photobooth.service` and adjust `User`, `WorkingDirectory`, and
+`ExecStart` for the installation. Its `Environment=PATH=...` includes the
+current temporary V4L tool directory; remove that entry after installing
+`v4l-utils` system-wide. Then:
 
 ```bash
 sudo cp scripts/photobooth.service /etc/systemd/system/
-# adjust User/WorkingDirectory/ExecStart in the unit for your setup
 sudo systemctl daemon-reload
 sudo systemctl enable --now photobooth
 ```
 
-The app binds to `127.0.0.1:8080` by default; the kiosk browser runs on the
-same Pi, so no external port is needed.
+The service starts after Avahi and the network. SIGTERM unregisters mDNS and
+closes the camera and its `v4l2-ctl` child.
 
-## 5. Autostart the kiosk browser
+## 6. Autostart the kiosk browser
 
-Add `scripts/start-kiosk.sh` to the desktop session autostart, e.g. via
+Add `scripts/start-kiosk.sh` to the desktop session autostart, for example via
 `~/.config/autostart/photobooth-kiosk.desktop`:
 
 ```ini
 [Desktop Entry]
 Type=Application
 Name=Photo Booth Kiosk
-Exec=/home/pi/liberty-city/scripts/start-kiosk.sh http://127.0.0.1:8080
+Exec=/home/thestoicastronaut/projects/liberty-city/scripts/start-kiosk.sh http://127.0.0.1:8080
 X-GNOME-Autostart-enabled=true
 ```
 
@@ -66,4 +125,5 @@ Make the script executable first: `chmod +x scripts/start-kiosk.sh`.
 ## Photos
 
 Captures land in `data/photos/` with one JSON line per session in
-`data/sessions.jsonl` (timestamp, mode, character, photo filename).
+`data/sessions.jsonl` (timestamp, mode, character, photo filename). Photo
+writes use a temporary sibling followed by an atomic rename.

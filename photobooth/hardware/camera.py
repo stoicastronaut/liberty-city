@@ -4,6 +4,8 @@ import logging
 import threading
 from pathlib import Path
 
+from .ov5647 import OV5647Camera
+
 logger = logging.getLogger(__name__)
 
 PLACEHOLDER = (
@@ -194,6 +196,8 @@ def create_camera(config: dict | None = None):
     logger.info("Camera backend selected: %s", backend)
     if backend == "fake":
         return FakeCamera(cfg)
+    if backend == "ov5647":
+        return OV5647Camera(cfg)
     if backend == "picamera2":
         return Picamera2Camera(cfg)
     if backend == "opencv":

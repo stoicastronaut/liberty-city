@@ -3,10 +3,14 @@
 ## Locked decisions
 
 - **UI:** web kiosk — Flask backend, Chromium kiosk frontend on the Pi
-- **Hardware:** Raspberry Pi 5 + Pi Camera Module via Picamera2 (libcamera);
-  a real camera may be swapped in later behind the same abstraction
-- **Dev/Mac camera:** OpenCV backend (`uv sync --group opencv`) for webcams on
-  macOS/Linux; `auto` selects picamera2 → opencv → fake
+- **Hardware:** Raspberry Pi 5 + OV5647 on CAM1 through the raw V4L2
+  `rp1-cfe` backend; fixed 1920×1080 capture with verified GBRG demosaic,
+  horizontal flip, and gamma correction
+- **Other cameras:** Picamera2 remains available on supported Pi systems;
+  OpenCV (`uv sync --group opencv`) supports macOS/Linux webcams. `auto`
+  selects picamera2 → opencv → fake, so this Pi selects `ov5647` explicitly
+- **LAN access:** Flask binds to `0.0.0.0:8080`; Avahi provides `tsa.local`
+  and the app advertises a `_http._tcp` Bonjour service for the Mac
 - **GTA mode v1:** character picked **at random** at capture time
 - **Extensibility:** modes are plugins; new mode = new folder + one line in
   `config.yaml`, no core changes
@@ -61,7 +65,9 @@ photobooth/
 ├── app.py          # Flask app factory + routes
 ├── state_machine.py
 ├── storage.py
-├── hardware/camera.py   # Picamera2 + fake camera behind one interface
+├── hardware/camera.py   # backend factory and shared camera interface
+├── hardware/ov5647.py   # RAW10 capture + latest-frame worker
+├── network.py      # Bonjour/mDNS HTTP advertisement
 ├── modes/          # base.py contract, registry, gta.py
 └── ui/             # templates + static assets (kiosk frontend)
 tests/
