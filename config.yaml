@@ -19,9 +19,11 @@ camera:
   preview_quality: 65
   capture_quality: 95
   hflip: true
-  gamma: 1.8
+  gamma: 1.95
   contrast: 1.05
-  saturation: 1.25
+  saturation: 1.35
+  # Subtle blue/green/red rebalance for the warm indoor cast.
+  bgr_gains: [1.08, 1.02, 0.98]
   warmup: 1.0
   media_device: /dev/media0
   video_device: /dev/video0
@@ -33,3 +35,6 @@ modes:
   - gta
   - photoboot-classic
   - frames
+  - busted
+  - gif-booth
+  - predictions

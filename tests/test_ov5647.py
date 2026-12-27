@@ -6,6 +6,7 @@ from photobooth.hardware.ov5647 import (
     RAW_PIXEL_FORMAT,
     OV5647Camera,
     RawConfig,
+    apply_bgr_gains,
     apply_saturation,
     build_capture_command,
     build_color_lut,
@@ -21,9 +22,10 @@ def test_explicit_ov5647_backend_uses_working_pi_defaults():
     assert camera.config.capture_size == (1920, 1080)
     assert camera.config.framerate == 30
     assert camera.config.hflip is True
-    assert camera.config.gamma == 1.8
+    assert camera.config.gamma == 1.95
     assert camera.config.contrast == 1.05
-    assert camera.config.saturation == 1.25
+    assert camera.config.saturation == 1.35
+    assert camera.config.bgr_gains == (1.08, 1.02, 0.98)
     assert camera.config.media_device == "/dev/media0"
     assert camera.config.video_device == "/dev/video0"
     assert camera.config.sensor_entity == "ov5647 11-0036"
@@ -48,7 +50,12 @@ def test_ov5647_rejects_invalid_raw_width():
 
 @pytest.mark.parametrize(
     ("config", "message"),
-    [({"contrast": 0}, "contrast"), ({"saturation": -0.1}, "saturation")],
+    [
+        ({"contrast": 0}, "contrast"),
+        ({"saturation": -0.1}, "saturation"),
+        ({"bgr_gains": [1, 1]}, "bgr_gains"),
+        ({"bgr_gains": [1, -0.1, 1]}, "bgr_gains"),
+    ],
 )
 def test_ov5647_rejects_invalid_color_settings(config, message):
     with pytest.raises(ValueError, match=message):
@@ -97,6 +104,53 @@ def test_color_lut_supports_neutral_gamma_and_contrast():
     assert contrasted[128] == 128
     assert contrasted[0] == 0
     assert contrasted[255] == 255
+
+
+def test_bgr_gains_rebalance_channels_and_clip_highlights():
+    np = pytest.importorskip("numpy")
+    pixels = np.array([[[100, 120, 140], [250, 250, 250]]], dtype=np.uint8)
+
+    result = apply_bgr_gains(pixels, (1.1, 1.0, 0.9))
+
+    np.testing.assert_array_equal(result[0, 0], [110, 120, 126])
+    np.testing.assert_array_equal(result[0, 1], [255, 250, 225])
+    assert np.array_equal(apply_bgr_gains(pixels, (1.0, 1.0, 1.0)), pixels)
+
+
+def test_decode_preserves_verified_demosaic_before_tone(monkeypatch):
+    camera = OV5647Camera(
+        {"capture_size": [4, 4], "hflip": False, "gamma": 1.0, "contrast": 1.0}
+    )
+    calls = []
+
+    class CV2Stub:
+        COLOR_BayerGBRG2BGR = 317
+
+        def cvtColor(self, frame, code):
+            calls.append(("demosaic", code))
+            return "color"
+
+    camera._cv2 = CV2Stub()
+    camera._row_bytes = 0
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.unpack_raw10", lambda *args: object()
+    )
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.apply_bgr_gains",
+        lambda color, gains: calls.append(("gains", gains)) or "balanced",
+    )
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.apply_saturation",
+        lambda color, saturation, cv2: calls.append(("saturation", saturation))
+        or "done",
+    )
+
+    assert camera._decode_frame(b"raw") == "done"
+    assert calls == [
+        ("demosaic", CV2Stub.COLOR_BayerGBRG2BGR),
+        ("gains", (1.08, 1.02, 0.98)),
+        ("saturation", 1.35),
+    ]
 
 
 def test_saturation_boosts_chroma_and_preserves_gray():

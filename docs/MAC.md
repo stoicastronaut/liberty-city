@@ -40,9 +40,10 @@ For the current installation that address is `192.168.178.53`, giving
 - **Stale video:** the backend retains only the newest raw frame. At 1080p the
   current Pi processes about 13 fps; lowering capture resolution or preview
   quality can reduce CPU load, but any new mode needs a fresh camera test.
-- **Washed-out camera color:** the former gamma `2.2` brightened the raw image
-  but reduced measured saturation. The tracked configuration now uses gamma
-  `1.8`, contrast `1.05`, and saturation `1.25`. Adjust these in `config.yaml`
+- **Dim or warm camera color:** the balanced configuration uses gamma `1.95`,
+  contrast `1.05`, saturation `1.35`, and BGR gains `[1.08, 1.02, 0.98]` to
+  lift midtones and reduce the yellow indoor cast. The former gamma `2.2`
+  brightened the image but washed out saturation. Adjust these in `config.yaml`
   and restart the app; test with a person in the intended lighting rather than
   judging only a blank wall.
 

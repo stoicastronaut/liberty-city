@@ -17,17 +17,28 @@ class Storage:
         if not mode_id or mode_id in {".", ".."} or Path(mode_id).name != mode_id:
             raise ValueError("mode_id must be a single path component")
 
-    def new_photo_path(self, mode_id: str) -> Path:
+    def mode_dir(self, mode_id: str, *subfolders: str) -> Path:
+        """Return a mode's directory, always rooted at data/photos/<mode-id>."""
         self._validate_mode_id(mode_id)
-        mode_dir = self.photos_dir / mode_id
+        if any(
+            not folder
+            or folder in {".", ".."}
+            or Path(folder).name != folder
+            or "\\" in folder
+            for folder in subfolders
+        ):
+            raise ValueError("subfolders must be single path components")
+        return self.photos_dir.joinpath(mode_id, *subfolders)
+
+    def new_photo_path(self, mode_id: str) -> Path:
+        mode_dir = self.mode_dir(mode_id)
         mode_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         unique = uuid.uuid4().hex[:8]
         return mode_dir / f"{stamp}_{mode_id}_{unique}.jpg"
 
     def collage_dir(self, mode_id: str) -> Path:
-        self._validate_mode_id(mode_id)
-        return self.root / mode_id / "collage"
+        return self.mode_dir(mode_id, "collage")
 
     def new_collage_path(self, mode_id: str) -> Path:
         collage_dir = self.collage_dir(mode_id)

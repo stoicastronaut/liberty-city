@@ -1,0 +1,234 @@
+.theme-gif-booth {
+  --pink: #ff5ba7;
+  --blue: #70dcff;
+  --neon: linear-gradient(110deg, #72eaff, #8099ff 48%, #ff62af);
+  background:
+    radial-gradient(ellipse at 12% 45%, #20376977, transparent 56%),
+    radial-gradient(ellipse at 90% 60%, #70236555, transparent 54%), #090e20;
+}
+
+.theme-gif-booth::before { border-color: #9eacff45; }
+
+.gif-stage {
+  padding: 4vh 5vw;
+  background: repeating-linear-gradient(transparent 0 3px, #03061926 3px 4px);
+}
+
+.gif-stage h1 {
+  font: italic 800 min(8vh, 12vw)/1.1 var(--font-body);
+  letter-spacing: -0.035em;
+  color: #fff;
+  text-shadow: -2px 0 #13aeff, 2px 1px #ff418f;
+}
+
+.gif-form {
+  display: grid;
+  justify-items: center;
+  width: min(88vw, 135vh);
+  gap: 2vh;
+}
+
+.gif-challenge {
+  font-size: min(3.6vh, 5vw);
+  line-height: 1.25;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.gif-styles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  gap: 1.6vw;
+  margin-top: 2vh;
+}
+
+.gif-style { position: relative; cursor: pointer; }
+.gif-style input { position: absolute; opacity: 0; }
+
+.gif-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid #8791c064;
+  border-radius: 12px;
+  padding-bottom: 2.4vh;
+  background: #10152b;
+  color: #c3c6e1;
+  font-size: min(2.4vh, 3.2vw);
+}
+
+.gif-card strong {
+  margin: 1.6vh 0 0.4vh;
+  color: white;
+  font-size: min(3.4vh, 4vw);
+  font-weight: 600;
+}
+
+.gif-style input:checked + .gif-card {
+  border-color: var(--blue);
+  background: #17264a;
+  box-shadow: 0 0 3vh #319dff40;
+}
+
+.gif-style input:checked + .gif-card::after {
+  content: '✓';
+  position: absolute;
+  top: 1.4vh;
+  right: 1.4vh;
+  width: 1.55em;
+  line-height: 1.55;
+  background: var(--blue);
+  color: var(--ink);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.gif-style input:focus-visible + .gif-card { outline: 3px solid white; }
+
+/* Each little light follows the timing of the corresponding playback style. */
+.gif-demo {
+  --light: #ff60ac;
+  position: relative;
+  height: min(17vh, 17vw);
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 64%, #bd7eff55 65%, transparent 68%),
+    radial-gradient(ellipse at 50% 84%, #652679, transparent 68%), #131636;
+}
+
+.gif-demo::before {
+  content: '';
+  position: absolute;
+  inset: 65% -50% -150%;
+  transform: perspective(65px) rotateX(60deg);
+  transform-origin: center top;
+  background-image: linear-gradient(#aba7ff60 1px, transparent 1px),
+    linear-gradient(90deg, #aba7ff60 1px, transparent 1px);
+  background-size: 4vh 2.5vh;
+}
+
+.gif-demo i {
+  position: absolute;
+  top: 45%;
+  left: 17%;
+  width: min(5vh, 5vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 30% 25%, white, var(--light) 44%, #381e7e);
+  box-shadow: 0 0 2vh var(--light);
+  animation: gif-pass 2s linear infinite;
+}
+
+.gif-demo.boomerang i { animation: gif-pass 1.25s ease-in-out infinite alternate; }
+.gif-demo.classic { --light: #45d9ff; }
+.gif-demo.fast-forward { --light: #ffb84e; }
+.gif-demo.fast-forward i { animation-duration: 1s; }
+@keyframes gif-pass { to { left: 83%; } }
+
+.gif-stamp {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: 44px;
+  padding: 1vh;
+  font-size: max(16px, 2.4vh);
+  cursor: pointer;
+}
+
+.gif-stamp input { width: 1.15em; height: 1.15em; font: inherit; accent-color: var(--blue); }
+.gif-actions { display: flex; justify-content: center; gap: 1.5vw; }
+.gif-actions button { padding: 2vh 3vw; min-width: 0; font-size: min(2.2vh, 3vw); }
+.gif-actions .big-button { background: var(--neon); }
+.gif-actions .link-button { border-color: #899acf; color: white; }
+.gif-note { color: #bec4e0; font-size: max(14px, 2vh); }
+.gif-result .overline { color: var(--blue); }
+
+.gif-playback {
+  width: min(86vw, 108vh);
+  background: var(--neon);
+  padding: 3px;
+  box-shadow: 0 0 6vh #6436c44a;
+}
+.gif-playback img { width: 100%; aspect-ratio: 16 / 9; display: block; }
+
+.gif-viewfinder {
+  position: relative;
+  background: linear-gradient(#0009, transparent 30% 68%, #000b);
+  color: white;
+}
+
+.gif-viewfinder .count { background-image: var(--neon); }
+.gif-cue, .gif-prompt, .gif-status {
+  position: absolute;
+  text-shadow: 0 2px 6px #000;
+  font-weight: 500;
+  font-size: min(4vh, 6vw);
+}
+
+.gif-cue { top: 8vh; max-width: 84vw; }
+.gif-prompt { bottom: 11vh; text-transform: uppercase; letter-spacing: 0.18em; }
+.gif-status {
+  top: 7vh;
+  width: 88vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: monospace;
+}
+.gif-rec::before {
+  content: '';
+  display: inline-block;
+  margin-right: 0.5em;
+  width: 0.75em;
+  height: 0.75em;
+  background: #ff366c;
+  box-shadow: 0 0 14px #ff366c;
+  border-radius: 50%;
+  animation: pulse 1s infinite;
+}
+
+#gif-progress {
+  position: absolute;
+  bottom: 7vh;
+  width: 88vw;
+  height: 1.2vh;
+  appearance: none;
+  border: 0;
+  background: #ffffff55;
+}
+#gif-progress::-webkit-progress-bar { background: transparent; }
+#gif-progress::-webkit-progress-value { background: var(--neon); }
+#gif-progress::-moz-progress-bar { background: var(--neon); }
+.gif-loader {
+  width: 8vh;
+  aspect-ratio: 1;
+  border: 5px solid var(--blue);
+  border-top-color: var(--pink);
+  border-radius: 50%;
+  animation: gif-spin 0.8s linear infinite;
+}
+@keyframes gif-spin { to { transform: rotate(360deg); } }
+
+@media (max-aspect-ratio: 3/4) {
+  .gif-styles { grid-template-columns: 1fr; gap: 1vh; margin-top: 0; }
+  .gif-card {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    align-items: center;
+    text-align: left;
+    column-gap: 4vw;
+    font-size: 3.8vw;
+    padding: 0;
+  }
+  .gif-demo { grid-row: span 2; height: 10vh; }
+  .gif-card strong { align-self: end; margin: 0; font-size: 4.5vw; }
+  .gif-card span:last-child { align-self: start; }
+  .gif-style input:checked + .gif-card::after { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gif-demo i, .gif-rec::before, .gif-loader { animation: none; }
+}

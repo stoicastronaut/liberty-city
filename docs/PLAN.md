@@ -65,7 +65,7 @@ multi-photo collages generically from mode-returned data.
 3. Show all three JPEGs in a vertical result collage. Each capture starts its
    next countdown only after the previous file has been saved.
 4. Save the photos in `data/photos/photoboot-classic/`, save the composite in
-   `data/photoboot-classic/collage/`, and reset to attract.
+   `data/photos/photoboot-classic/collage/`, and reset to attract.
 
 ## Frames flow
 

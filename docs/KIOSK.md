@@ -53,10 +53,12 @@ The tracked `config.yaml` selects:
 - `/dev/media0`, `/dev/video0`, sensor entity `ov5647 11-0036`, and
   `/dev/v4l-subdev2`.
 - RAW10 `SGBRG10_1X10` / packed `pGAA` and the verified
-  `COLOR_BayerGBRG2BGR` demosaic, followed by horizontal flip and configurable
-  colour processing. The current richer-color settings are gamma `1.8`,
-  contrast `1.05`, and saturation `1.25`; these replace gamma `2.2`, which
-  measured brighter but substantially washed out saturation.
+  `COLOR_BayerGBRG2BGR` demosaic, followed by horizontal flip, gamma/contrast,
+  subtle BGR channel gains, and saturation. The balanced settings are gamma
+  `1.95`, contrast `1.05`, saturation `1.35`, and BGR gains
+  `[1.08, 1.02, 0.98]`. They lift midtones and reduce the warm indoor cast
+  without returning to gamma `2.2`, which measured brighter but washed out
+  saturation.
 - A fixed 1920×1080 capture and 640×360 preview. Captures use the same
   orientation and colour transform as the preview.
 - `host: 0.0.0.0`, port `8080`, and mDNS enabled. This exposes the
@@ -124,15 +126,18 @@ Make the script executable first: `chmod +x scripts/start-kiosk.sh`.
 
 ## Photos
 
-Captures land in per-mode folders: `data/photos/gta/` for GTA,
-`data/photos/photoboot-classic/` for Classic Photo Booth, and
-`data/photos/frames/` for Frames. Classic saves three
-separate JPEGs per session plus a vertical composite in
-`data/photoboot-classic/collage/`. `data/sessions.jsonl` contains one JSON line
-per captured photo and a final collage record with its relative path and source
-photos. Photo and collage writes use a temporary sibling followed by an atomic
-rename; older flat files in `data/photos/` remain accessible by their existing
-URLs. Frames applies its selected overlay atomically before writing metadata.
+All captures and generated media use `data/photos/<mode-id>/`: `gta`,
+`photoboot-classic`, `frames`, `busted`, `gif-booth`, and `predictions`.
+Originals sit directly in each mode folder. Generated outputs use
+`photoboot-classic/collage/`, `busted/records/`, `gif-booth/gifs/`,
+`gif-booth/thumbnails/`, and `predictions/cards/` beneath the same root.
+Prediction history is preserved at `data/photos/predictions/history.json`.
+
+`data/sessions.jsonl` contains one JSON line per captured photo and generated
+result, with relative paths and source photos. Media writes use a temporary
+sibling followed by an atomic rename. Older flat files in `data/photos/` remain
+accessible by their existing URLs, but new captures always use mode subfolders.
+Frames applies its selected overlay atomically before writing metadata.
 
 ## Frame assets
 

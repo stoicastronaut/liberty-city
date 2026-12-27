@@ -11,12 +11,34 @@ Built-in modes:
   (below 75%) or unavailable models trigger a draw from the full cast.
 - **Classic Photo Booth** — take three photos, each with its own three-second
   countdown, then see a vertical collage and save it under
-  `data/photoboot-classic/collage/`.
+  `data/photos/photoboot-classic/collage/`.
 - **Frames** — choose from 2027, Fireworks, Vice Neon, Gold Confetti, Wildflower,
   or Minimal White. The selected frame appears over the live countdown preview
   and is composited into the saved JPEG.
+- **Busted!** — hold a stable random pose for one mugshot, then receive a
+  randomized party-crime record. The untouched original is saved under
+  `data/photos/busted/`; the complete Pillow JPEG is atomically saved under
+  `data/photos/busted/records/` and served from `/api/busted/records/<filename>`.
+- **GIF Booth** — choose Boomerang, Classic GIF or Fast Forward, optionally add
+  an NYE 2027 stamp, and move for three seconds after the countdown. The booth
+  samples 36 preview frames and saves a looping 640 × 360 GIF in
+  `data/photos/gif-booth/gifs/` and a JPEG in
+  `data/photos/gif-booth/thumbnails/`.
+  **Record again** keeps the previous take and starts a fresh challenge.
+- **2027 Predictions** — a mystical introduction, one countdown capture, and a
+  theatrical local fortune reading. The original remains in
+  `data/photos/predictions/`; the finished tarot-style JPEG is saved in
+  `data/photos/predictions/cards/`.
 
 More modes can plug in without changing the core app.
+
+## Storage layout
+
+Every mode stores new media beneath `data/photos/<mode-id>/`. Originals sit
+directly in that directory; generated outputs use `collage/`, `records/`,
+`gifs/`, `thumbnails/`, or `cards/` subdirectories as appropriate. Prediction
+history lives at `data/photos/predictions/history.json`. Global session metadata
+and logs remain at `data/sessions.jsonl` and `data/booth-debug.log`.
 
 ## Stack
 
@@ -32,8 +54,10 @@ More modes can plug in without changing the core app.
 The built-in flows are working: GTA captures one photo and returns a random
 character; Classic captures three photos with a fresh countdown before each,
 then displays and saves a vertical collage; Frames composites a selectable design
-into one saved JPEG. Real Pi tests verified 1920×1080 JPEGs in the per-mode
-folders and full three-second classic countdown intervals. See
+into one saved JPEG; Busted generates a criminal record; GIF Booth records a
+looping animation; Predictions generates a local fortune and celestial card.
+Real Pi tests verified 1920×1080 JPEGs in the original per-mode folders and full
+three-second classic countdown intervals. See
 [docs/PLAN.md](docs/PLAN.md) for the spec and [docs/KIOSK.md](docs/KIOSK.md)
 for the Pi setup.
 
@@ -72,6 +96,17 @@ GTA matching uses the Pi's system OpenCV, or `uv sync --group opencv` for a
 standalone environment. The booth runs both models offline and discards face
 crops and predictions after drawing a character. The photo and character result
 are saved as usual. See [model sources and licenses](photobooth/models/README.md).
+
+### 2027 Predictions storage and content
+
+Predictions uses only `photobooth/modes/predictions_data.json` (108 predictions,
+30 personality titles, and attribute pools); it never calls an external AI or
+fortune service. Score-band metadata loosely correlates readings with the four
+random scores. A bounded `data/photos/predictions/history.json` avoids recent repeats
+across restarts and gracefully relaxes when a small pool is exhausted. Cards
+and history are written atomically, and all runtime content remains under the
+Git-ignored `data/` directory. The 2.5-second reveal is client-side only, so the
+existing backend result timeout and automatic reset remain authoritative.
 
 ### Debug GTA matches
 

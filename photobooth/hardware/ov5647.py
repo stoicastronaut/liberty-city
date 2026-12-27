@@ -31,9 +31,10 @@ class RawConfig:
     preview_quality: int = 65
     capture_quality: int = 95
     hflip: bool = True
-    gamma: float = 1.8
+    gamma: float = 1.95
     contrast: float = 1.05
-    saturation: float = 1.25
+    saturation: float = 1.35
+    bgr_gains: tuple[float, float, float] = (1.08, 1.02, 0.98)
     warmup: float = 1.0
     media_device: str = "/dev/media0"
     video_device: str = "/dev/video0"
@@ -51,9 +52,12 @@ class RawConfig:
             preview_quality=int(config.get("preview_quality", 65)),
             capture_quality=int(config.get("capture_quality", 95)),
             hflip=bool(config.get("hflip", True)),
-            gamma=float(config.get("gamma", 1.8)),
+            gamma=float(config.get("gamma", 1.95)),
             contrast=float(config.get("contrast", 1.05)),
-            saturation=float(config.get("saturation", 1.25)),
+            saturation=float(config.get("saturation", 1.35)),
+            bgr_gains=tuple(
+                float(gain) for gain in config.get("bgr_gains", [1.08, 1.02, 0.98])
+            ),
             warmup=float(config.get("warmup", 1.0)),
             media_device=config.get("media_device", "/dev/media0"),
             video_device=config.get("video_device", "/dev/video0"),
@@ -80,6 +84,8 @@ class RawConfig:
             raise ValueError("Camera contrast must be positive")
         if self.saturation < 0:
             raise ValueError("Camera saturation cannot be negative")
+        if len(self.bgr_gains) != 3 or any(gain < 0 for gain in self.bgr_gains):
+            raise ValueError("bgr_gains must contain three non-negative BGR gains")
         if self.warmup < 0:
             raise ValueError("Camera warmup cannot be negative")
 
@@ -216,6 +222,17 @@ def build_color_lut(gamma: float, contrast: float):
     curve = 255 * np.power(values / 255, 1 / gamma)
     curve = (curve - 128) * contrast + 128
     return np.clip(curve, 0, 255).astype(np.uint8)
+
+
+def apply_bgr_gains(color, gains: tuple[float, float, float]):
+    """Apply subtle blue/green/red balance without changing the demosaic."""
+    if tuple(gains) == (1.0, 1.0, 1.0):
+        return color
+    import numpy as np
+
+    gain_array = np.asarray(gains, dtype=np.float32).reshape(1, 1, 3)
+    adjusted = color.astype(np.float32) * gain_array
+    return np.clip(adjusted, 0, 255).astype(np.uint8)
 
 
 def apply_saturation(color, saturation: float, cv2_module=None):
@@ -408,6 +425,7 @@ class OV5647Camera:
             color = self._cv2.flip(color, 1)
         if self.config.gamma != 1 or self.config.contrast != 1:
             color = self._cv2.LUT(color, self._color_lut)
+        color = apply_bgr_gains(color, self.config.bgr_gains)
         return apply_saturation(color, self.config.saturation, self._cv2)
 
     def _raise_if_failed(self) -> None:
