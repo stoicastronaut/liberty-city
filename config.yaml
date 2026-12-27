@@ -31,3 +31,5 @@ camera:
   # temporary tool path on this Pi or the permanent v4l-utils installation.
 modes:
   - gta
+  - photoboot-classic
+  - frames

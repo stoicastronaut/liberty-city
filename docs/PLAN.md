@@ -17,7 +17,7 @@
 
 ## Shared booth flow (state machine)
 
-`ATTRACT → MODE_SELECT → INTRO → COUNTDOWN → CAPTURING → RESULT → ATTRACT`
+`ATTRACT → MODE_SELECT → INTRO → (COUNTDOWN → CAPTURING) × capture_count → RESULT → ATTRACT`
 
 - Idle timeout (~30 s) returns to ATTRACT from any state
 - Result screen auto-resets after ~20 s
@@ -31,14 +31,21 @@ Each mode implements:
 class Mode:
     id: str                 # "gta"
     name: str               # "Which GTA character are you?"
+    capture_count: int = 1  # classic uses 3
     def instructions(self) -> dict: ...                   # intro screen content
-    def on_capture(self, photo_path: str) -> dict: ...    # process photo, return result
-    def result_view(self, result: dict) -> dict: ...      # result screen content
+    def on_capture(self, photo_path: str, context: dict | None = None) -> dict: ...
+    def result_view(self, result: dict) -> dict: ...      # final screen content
 ```
 
-The core handles idle timeout, countdown, camera, and storage. The frontend
-renders screens generically from mode-returned data, with mode-specific
-theming via CSS/assets.
+Frame-capable modes also expose `frames` and `default_frame_id`. The selected
+frame ID is passed to `on_capture` as `context["frame_id"]`.
+
+For a multi-capture mode, `result_view` receives `{"captures": [...]}` after
+the last shot. The core repeats the full countdown after each capture finishes,
+and handles idle timeout, camera, and storage. Photos are stored under
+`data/photos/<mode-id>/`. A final result handler builds multi-photo composites
+under `data/<mode-id>/collage/`. The frontend renders single photos and
+multi-photo collages generically from mode-returned data.
 
 ## GTA mode v1 flow
 
@@ -49,6 +56,24 @@ theming via CSS/assets.
 5. Result → random character, themed overlay frame, name + short quote,
    photo + metadata (timestamp, mode, character) saved to disk
 6. Reset to attract
+
+## Classic Photo Booth flow
+
+1. Select **Classic Photo Booth** and review the three-shot instructions.
+2. Take photo 1 after a three-second countdown, then photo 2 after a fresh
+   three-second countdown, then photo 3 after another full countdown.
+3. Show all three JPEGs in a vertical result collage. Each capture starts its
+   next countdown only after the previous file has been saved.
+4. Save the photos in `data/photos/photoboot-classic/`, save the composite in
+   `data/photoboot-classic/collage/`, and reset to attract.
+
+## Frames flow
+
+1. Select **Frames** and choose one of six designs on the stream-free intro screen.
+2. Start the countdown with the selected transparent PNG over the live preview.
+3. Capture one JPEG and atomically composite the same overlay into the saved file.
+4. Show the framed photo and frame name, save its metadata in
+   `data/photos/frames/`, and reset to attract.
 
 ## Later versions (not v1)
 

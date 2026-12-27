@@ -1,33 +1,64 @@
+import logging
 import random
+from pathlib import Path
 
 from .base import Mode
+from .face_match import FaceMatcher
 
-CHARACTERS = [
-    {"id": "niko", "name": "Niko Bellic", "game": "GTA IV", "quote": "Fresh start. Same baggage."},
-    {"id": "roman", "name": "Roman Bellic", "game": "GTA IV", "quote": "Cousin, we're gonna be rich!"},
-    {"id": "jacob", "name": "Little Jacob", "game": "GTA IV", "quote": "My friend, my garden."},
-    {"id": "johnny", "name": "Johnny Klebitz", "game": "GTA IV", "quote": "Live free, ride hard."},
-    {"id": "michael", "name": "Michael De Santa", "game": "GTA V", "quote": "Retired. Allegedly."},
-    {"id": "franklin", "name": "Franklin Clinton", "game": "GTA V", "quote": "Rep your neighborhood."},
-    {"id": "trevor", "name": "Trevor Philips", "game": "GTA V", "quote": "Certified industry professional."},
-    {"id": "lamar", "name": "Lamar Davis", "game": "GTA V", "quote": "Chambers! Wrong house, though."},
-    {"id": "tommy", "name": "Tommy Vercetti", "game": "Vice City", "quote": "Welcome to the family."},
-    {"id": "cj", "name": "CJ", "game": "San Andreas", "quote": "Yo, let's ride."},
-]
+log = logging.getLogger(__name__)
+
+
+def _character(slug: str, name: str, quote: str) -> dict:
+    return {
+        "id": slug,
+        "name": name,
+        "game": "GTA VI",
+        "quote": quote,
+        "image_url": f"/static/img/gta-vi/{slug}.jpg",
+    }
+
+
+# Individual portraits from https://www.rockstargames.com/VI/media
+CAST = {
+    "women": [
+        _character("lucia-caminos", "Lucia Caminos", "You came for the party. You left with the keys."),
+        _character("bae-luxe", "Bae-Luxe", "You turned a voice note into the song of the summer."),
+        _character("roxy", "Roxy", "You made the afterparty more famous than the party."),
+    ],
+    "men": [
+        _character("jason-duval", "Jason Duval", "You know a shortcut. It involves a speedboat."),
+        _character("cal-hampton", "Cal Hampton", "You know who started the rumor. It was you."),
+        _character("boobie-ike", "Boobie Ike", "You walked past the line and bought the club."),
+        _character("raul-bautista", "Raul Bautista", "You planned the perfect heist and forgot the snacks."),
+    ],
+}
+CHARACTERS = CAST["women"] + CAST["men"]
 
 
 class GTAMode(Mode):
     id = "gta"
     name = "Which GTA character are you?"
 
+    def __init__(self):
+        self.matcher = FaceMatcher()
+
     def instructions(self) -> dict:
         return {
-            "tagline": "Smile like you mean it!",
-            "details": "One photo. One random Liberty City legend. No takebacks.",
+            "tagline": "Strike a pose.",
+            "details": (
+                "Pose solo. The booth guesses your gender from the photo, "
+                "then picks a character at random."
+            ),
         }
 
-    def on_capture(self, photo_path: str) -> dict:
-        return {"character": random.choice(CHARACTERS), "photo_path": photo_path}
+    def on_capture(self, photo_path: str, context: dict | None = None) -> dict:
+        cast = self.matcher.match(photo_path)
+        character = random.choice(CAST.get(cast, CHARACTERS))
+        log.debug(
+            "GTA draw photo=%s pool=%s character=%s",
+            Path(photo_path).name, cast or "all", character["name"],
+        )
+        return {"character": character, "photo_path": photo_path}
 
     def result_view(self, result: dict) -> dict:
         return {
