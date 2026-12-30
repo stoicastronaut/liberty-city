@@ -251,11 +251,13 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
     if (r.match_url) {
       screenEl.innerHTML = `
         <section class="screen result gta-result gta-result-with-card">
-          <div class="gta-result-layout">
-            <div class="gta-match-card">
-              <img src="${r.match_url}" alt="Your GTA character match card">
+          <div class="gta-result-layout result-share-layout">
+            <div class="result-share-main">
+              <div class="gta-match-card">
+                <img src="${r.match_url}" alt="Your GTA character match card">
+              </div>
             </div>
-            <div class="gta-result-sidebar">
+            <div class="gta-result-sidebar result-share-sidebar">
               ${share}
               <button class="big-button" onclick="post('/api/reset')">Done</button>
               <p class="hint">Auto-resets for the next guest</p>
@@ -266,25 +268,31 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
       return;
     }
     screenEl.innerHTML = `
-      <section class="screen result gta-result">
-        <header>
-          <p class="overline">${r.headline}</p>
-          <h1 class="character gradient-text">${c.name}</h1>
-        </header>
-        <div class="match-photos">
-          <figure>
-            <img src="${r.photo_url}" alt="your photo">
-            <figcaption>You</figcaption>
-          </figure>
-          <figure>
-            <img src="${c.image_url}" alt="${c.name}">
-            <figcaption>${c.game}</figcaption>
-          </figure>
+      <section class="screen result gta-result share-result">
+        <div class="gta-result-layout result-share-layout">
+          <div class="result-share-main">
+            <header>
+              <p class="overline">${r.headline}</p>
+              <h1 class="character gradient-text">${c.name}</h1>
+            </header>
+            <div class="match-photos">
+              <figure>
+                <img src="${r.photo_url}" alt="your photo">
+                <figcaption>You</figcaption>
+              </figure>
+              <figure>
+                <img src="${c.image_url}" alt="${c.name}">
+                <figcaption>${c.game}</figcaption>
+              </figure>
+            </div>
+            <p class="quote">${c.quote}</p>
+          </div>
+          <div class="gta-result-sidebar result-share-sidebar">
+            ${share}
+            <button class="big-button" onclick="post('/api/reset')">Done</button>
+            <p class="hint">Auto-resets for the next guest</p>
+          </div>
         </div>
-        <p class="quote">${c.quote}</p>
-        ${share}
-        <button class="big-button" onclick="post('/api/reset')">Done</button>
-        <p class="hint">Auto-resets for the next guest</p>
         ${feedback}
       </section>`;
     return;
@@ -304,17 +312,23 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
   const frameName = r.frame_name ? `<p class="game">${r.frame_name}</p>` : "";
   const quote = c.quote ? `<p class="quote">&ldquo;${c.quote}&rdquo;</p>` : "";
   screenEl.innerHTML = `
-    <section class="screen result${isCollage ? " collage-result" : ""}">
-      <p class="overline">${r.headline || ""}</p>
-      ${photos}
-      ${frameName}
-      ${character}
-      ${quote}
-      ${share}
-      <div class="actions">
-        <button class="big-button" onclick="post('/api/reset')">Done</button>
+    <section class="screen result share-result${isCollage ? " collage-result" : ""}">
+      <div class="result-share-layout">
+        <div class="result-share-main">
+          <p class="overline">${r.headline || ""}</p>
+          ${photos}
+          ${frameName}
+          ${character}
+          ${quote}
+        </div>
+        <div class="result-share-sidebar">
+          ${share}
+          <div class="actions">
+            <button class="big-button" onclick="post('/api/reset')">Done</button>
+          </div>
+          <p class="hint">Auto-resets for the next guest</p>
+        </div>
       </div>
-      <p class="hint">Auto-resets for the next guest</p>
       ${feedback}
     </section>`;
 }

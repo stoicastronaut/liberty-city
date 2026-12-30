@@ -232,3 +232,6 @@
 @media (prefers-reduced-motion: reduce) {
   .gif-demo i, .gif-rec::before, .gif-loader { animation: none; }
 }
+
+.result-share-main .gif-playback { max-width: 100%; }
+.gif-secondary-actions { margin-top: 0; }

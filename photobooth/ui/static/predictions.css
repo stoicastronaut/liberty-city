@@ -314,3 +314,33 @@ body.theme-predictions::before { border-color: rgba(216, 183, 90, 0.42); }
   .theme-predictions .prediction-fortune-message,
   .theme-predictions .prediction-score-fill { animation: none !important; }
 }
+
+.predictions-result { padding-inline: 2vw; }
+.result-share-main .predictions-layout { width: 100%; }
+.predictions-share-layout { align-items: start; }
+.predictions-save-actions { width: 100%; }
+.predictions-share-layout > .result-share-sidebar .hint { color: rgba(243, 223, 160, 0.55); }
+
+@media (min-width: 801px) and (min-aspect-ratio: 1/1) {
+  .predictions-share-layout > .result-share-sidebar {
+    position: sticky;
+    top: 2vh;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 801px) and (min-aspect-ratio: 1/1) {
+  .predictions-share-layout .predictions-layout {
+    grid-template-columns: 1fr;
+    gap: 3vh;
+  }
+  .predictions-share-layout .prediction-card-frame {
+    width: min(440px, 100%);
+    margin-inline: auto;
+  }
+  .predictions-share-layout .prediction-card-frame img {
+    width: 100%;
+    height: auto;
+    max-height: 52vh;
+  }
+  .predictions-share-layout .prediction-reading { width: 100%; }
+}

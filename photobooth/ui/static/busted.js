@@ -65,6 +65,9 @@ function bustedResultScreen(state, feedback = "") {
   const savedLink = recordUrl
     ? `<a class="big-button busted-button busted-record-link" href="${bustedEscape(recordUrl)}" target="_blank" rel="noopener noreferrer"><img class="busted-saved-thumbnail" src="${bustedEscape(recordUrl)}" alt="Complete saved criminal record JPEG"><span>View saved JPEG</span></a>`
     : "";
+  const savedActions = savedLink
+    ? `<div class="actions busted-actions busted-save-actions">${savedLink}</div>`
+    : "";
   const mugshot = photoUrl
     ? `<img class="busted-mugshot-image" src="${bustedEscape(photoUrl)}" alt="Desaturated guest mugshot">`
     : `<div class="busted-mugshot-missing">Mugshot unavailable</div>`;
@@ -78,34 +81,40 @@ function bustedResultScreen(state, feedback = "") {
         <h1>Criminal record</h1>
         <span>Party Crimes Division · NYE 2027</span>
       </header>
-      <div class="busted-result-grid">
-        <figure class="busted-mugshot-frame">
-          <div class="busted-height-lines" aria-hidden="true"></div>
-          ${mugshot}
-          <figcaption>MUGSHOT · CASE #${bustedEscape(caseNumber)}</figcaption>
-        </figure>
-        <article class="busted-paper" aria-label="Criminal record details">
-          <p class="busted-case">CASE #${bustedEscape(caseNumber)}</p>
-          <div class="busted-wanted"><span>WANTED LEVEL</span><strong>${bustedEscape(wantedStars)}</strong></div>
-          <div class="busted-bail"><span>BAIL</span><strong>${bustedEscape(bail)}</strong></div>
-          <section class="busted-record-section">
-            <h2>CHARGES</h2>
-            <p>${bustedEscape(record.crime || record.charges || "")}</p>
-          </section>
-          <section class="busted-record-section">
-            <h2>SENTENCE</h2>
-            <p>${bustedEscape(record.sentence || "")}</p>
-          </section>
-          <p class="busted-result-pose">POSE: ${bustedEscape(record.pose || bustedPose(state))}</p>
-          <div class="busted-stamp" role="img" aria-label="Busted stamp">BUSTED!</div>
-        </article>
+      <div class="busted-share-layout result-share-layout">
+        <div class="busted-share-main result-share-main">
+          <div class="busted-result-grid">
+            <figure class="busted-mugshot-frame">
+              <div class="busted-height-lines" aria-hidden="true"></div>
+              ${mugshot}
+              <figcaption>MUGSHOT · CASE #${bustedEscape(caseNumber)}</figcaption>
+            </figure>
+            <article class="busted-paper" aria-label="Criminal record details">
+              <p class="busted-case">CASE #${bustedEscape(caseNumber)}</p>
+              <div class="busted-wanted"><span>WANTED LEVEL</span><strong>${bustedEscape(wantedStars)}</strong></div>
+              <div class="busted-bail"><span>BAIL</span><strong>${bustedEscape(bail)}</strong></div>
+              <section class="busted-record-section">
+                <h2>CHARGES</h2>
+                <p>${bustedEscape(record.crime || record.charges || "")}</p>
+              </section>
+              <section class="busted-record-section">
+                <h2>SENTENCE</h2>
+                <p>${bustedEscape(record.sentence || "")}</p>
+              </section>
+              <p class="busted-result-pose">POSE: ${bustedEscape(record.pose || bustedPose(state))}</p>
+              <div class="busted-stamp" role="img" aria-label="Busted stamp">BUSTED!</div>
+            </article>
+          </div>
+          ${savedActions}
+        </div>
+        <div class="result-share-sidebar">
+          ${share}
+          <div class="actions busted-actions">
+            <button type="button" class="big-button busted-button" onclick="post('/api/reset')">Done</button>
+          </div>
+          <p class="hint busted-auto-reset">Auto-resets for the next guest</p>
+        </div>
       </div>
-      ${share}
-      <div class="actions busted-actions">
-        ${savedLink}
-        <button type="button" class="big-button busted-button" onclick="post('/api/reset')">Done</button>
-      </div>
-      <p class="hint busted-auto-reset">Auto-resets for the next guest</p>
       ${feedback}
     </section>`;
 }

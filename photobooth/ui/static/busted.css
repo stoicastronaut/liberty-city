@@ -473,3 +473,28 @@ body.theme-busted a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .busted-light-red, .busted-light-blue { animation: none; }
 }
+
+.busted-result { padding-inline: 2vw; }
+.result-share-main .busted-result-grid { width: 100%; }
+.busted-share-layout { align-items: start; }
+.busted-save-actions { width: 100%; }
+.busted-save-actions .busted-record-link,
+.busted-save-actions .busted-saved-thumbnail { max-width: 100%; }
+
+@media (min-width: 801px) and (min-aspect-ratio: 1/1) {
+  .busted-share-layout > .result-share-sidebar {
+    position: sticky;
+    top: 2vh;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 801px) and (min-aspect-ratio: 1/1) {
+  .busted-share-layout .busted-result-grid { grid-template-columns: 1fr; }
+  .busted-share-layout .busted-mugshot-frame {
+    min-height: 34vh;
+    border-right: 3px solid var(--busted-paper);
+    border-bottom: 0;
+  }
+  .busted-share-layout .busted-mugshot-image { height: 27vh; min-height: 140px; }
+  .busted-share-layout .busted-paper { min-height: 0; }
+}

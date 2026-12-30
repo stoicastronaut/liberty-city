@@ -143,6 +143,9 @@
     const download = result.card_url
       ? `<a class="link-button prediction-download" href="${escapeHtml(result.card_url)}" download>Save fortune card</a>`
       : "";
+    const downloadActions = download
+      ? `<div class="actions predictions-actions predictions-save-actions">${download}</div>`
+      : "";
 
     return `
       <section class="screen result predictions-result">
@@ -151,30 +154,36 @@
           <h1>${escapeHtml(result.headline || "YOUR 2027 FORECAST")}</h1>
           <div class="prediction-constellation" aria-hidden="true">✦ &nbsp; ☾ &nbsp; ✦</div>
         </header>
-        <div class="predictions-layout">
-          <figure class="prediction-card-frame">
-            <img src="${escapeHtml(cardUrl)}" alt="Your photo and personalised 2027 fortune card" draggable="false">
-            <figcaption>Your saved celestial forecast</figcaption>
-          </figure>
-          <div class="prediction-reading">
-            <p class="prediction-eyebrow">The universe sees you as</p>
-            <h2 class="prediction-personality">${escapeHtml(result.personality_title)}</h2>
-            <div class="prediction-scores" aria-label="Your 2027 scores">
-              ${scoreRow("love", scores.love)}
-              ${scoreRow("money", scores.money)}
-              ${scoreRow("luck", scores.luck)}
-              ${scoreRow("drama", scores.drama)}
+        <div class="predictions-share-layout result-share-layout">
+          <div class="predictions-share-main result-share-main">
+            <div class="predictions-layout">
+              <figure class="prediction-card-frame">
+                <img src="${escapeHtml(cardUrl)}" alt="Your photo and personalised 2027 fortune card" draggable="false">
+                <figcaption>Your saved celestial forecast</figcaption>
+              </figure>
+              <div class="prediction-reading">
+                <p class="prediction-eyebrow">The universe sees you as</p>
+                <h2 class="prediction-personality">${escapeHtml(result.personality_title)}</h2>
+                <div class="prediction-scores" aria-label="Your 2027 scores">
+                  ${scoreRow("love", scores.love)}
+                  ${scoreRow("money", scores.money)}
+                  ${scoreRow("luck", scores.luck)}
+                  ${scoreRow("drama", scores.drama)}
+                </div>
+                <blockquote class="prediction-text">${escapeHtml(result.prediction)}</blockquote>
+                <dl class="prediction-attributes">${attributes}</dl>
+              </div>
             </div>
-            <blockquote class="prediction-text">${escapeHtml(result.prediction)}</blockquote>
-            <dl class="prediction-attributes">${attributes}</dl>
+            ${downloadActions}
+          </div>
+          <div class="result-share-sidebar">
+            ${sharePanel}
+            <div class="actions predictions-actions">
+              <button type="button" class="big-button" onclick="post('/api/reset')">Done</button>
+            </div>
+            <p class="hint">Auto-resets for the next guest</p>
           </div>
         </div>
-        ${sharePanel}
-        <div class="actions predictions-actions">
-          <button type="button" class="big-button" onclick="post('/api/reset')">Done</button>
-          ${download}
-        </div>
-        <p class="hint">Auto-resets for the next guest</p>
       </section>`;
   }
 

@@ -90,13 +90,21 @@ function gifResult(result, share) {
     : `<p class="overline">Liberty City &nbsp; / &nbsp; ${result.style_name}</p>
        <div class="gif-playback"><img src="${result.gif_url}" alt="Your looping GIF"></div>`;
   screenEl.innerHTML = `
-    <section class="screen gif-stage gif-result">
-      ${content}
-      ${sharePanel}
-      <div class="gif-actions">
-        <button class="link-button" onclick="post('/api/modes/gif-booth/again')">Record again</button>
-        <button class="big-button" onclick="post('/api/reset')">Done</button>
+    <section class="screen result gif-stage gif-result share-result">
+      <div class="gif-share-layout result-share-layout">
+        <div class="gif-share-main result-share-main">
+          ${content}
+          <div class="gif-actions gif-secondary-actions">
+            <button class="link-button" onclick="post('/api/modes/gif-booth/again')">Record again</button>
+          </div>
+        </div>
+        <div class="result-share-sidebar">
+          ${sharePanel}
+          <div class="gif-actions">
+            <button class="big-button" onclick="post('/api/reset')">Done</button>
+          </div>
+          <p class="gif-note hint">Auto-resets for the next guest</p>
+        </div>
       </div>
-      <p class="gif-note">Auto-resets for the next guest</p>
     </section>`;
 }
