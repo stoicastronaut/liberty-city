@@ -9,11 +9,13 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='busted.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='gif-booth.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='predictions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='share.css') }}">
 </head>
 <body class="theme-default">
   <img id="preview" alt="camera preview" hidden>
   <img id="frame-overlay" alt="" aria-hidden="true" hidden>
   <main id="screen"></main>
+  <script src="{{ url_for('static', filename='share.js') }}"></script>
   <script src="{{ url_for('static', filename='busted.js') }}"></script>
   <script src="{{ url_for('static', filename='gif-booth.js') }}"></script>
   <script src="{{ url_for('static', filename='predictions.js') }}"></script>

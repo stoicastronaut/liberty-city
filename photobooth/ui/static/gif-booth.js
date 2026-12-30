@@ -30,7 +30,7 @@ function gifBoothScreen(state) {
         </section>`;
       break;
     case "result":
-      return gifResult(state.result);
+      return gifResult(state.result, state.share);
   }
 }
 
@@ -83,7 +83,8 @@ function updateRecordingClock(recording) {
   tick();
 }
 
-function gifResult(result) {
+function gifResult(result, share) {
+  const sharePanel = globalThis.ShareUI ? globalThis.ShareUI.panel(share) : "";
   const content = result.error
     ? `<p class="gif-challenge" role="alert">${result.error}</p>`
     : `<p class="overline">Liberty City &nbsp; / &nbsp; ${result.style_name}</p>
@@ -91,6 +92,7 @@ function gifResult(result) {
   screenEl.innerHTML = `
     <section class="screen gif-stage gif-result">
       ${content}
+      ${sharePanel}
       <div class="gif-actions">
         <button class="link-button" onclick="post('/api/modes/gif-booth/again')">Record again</button>
         <button class="big-button" onclick="post('/api/reset')">Done</button>

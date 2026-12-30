@@ -56,6 +56,7 @@ function bustedCountdownScreen(state, feedback = "") {
 
 function bustedResultScreen(state, feedback = "") {
   const record = state.result || {};
+  const share = globalThis.ShareUI ? globalThis.ShareUI.panel(state.share) : "";
   const photoUrl = record.photo_url || record.mugshot_url || "";
   const recordUrl = record.record_url || "";
   const caseNumber = record.case_number || "2027-UNKNOWN";
@@ -99,6 +100,7 @@ function bustedResultScreen(state, feedback = "") {
           <div class="busted-stamp" role="img" aria-label="Busted stamp">BUSTED!</div>
         </article>
       </div>
+      ${share}
       <div class="actions busted-actions">
         ${savedLink}
         <button type="button" class="big-button busted-button" onclick="post('/api/reset')">Done</button>

@@ -10,6 +10,11 @@ DEFAULT_CONFIG = {
     "idle_timeout_seconds": 30,
     "result_timeout_seconds": 20,
     "storage_dir": "data",
+    "share": {
+        "enabled": False,
+        "base_url": None,
+        "remote_share_only": True,
+    },
     "mdns": {
         "enabled": False,
         "name": "Liberty City Photo Booth",

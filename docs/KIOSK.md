@@ -50,8 +50,12 @@ The tracked `config.yaml` selects:
 
 - `camera.backend: ov5647` explicitly; `auto` could incorrectly choose
   Picamera2 or OpenCV on this driver stack.
-- `/dev/media0`, `/dev/video0`, sensor entity `ov5647 11-0036`, and
-  `/dev/v4l-subdev2`.
+- `camera.media_device: auto`, which finds the `rp1-cfe` media device containing
+  the configured sensor entity at startup. This avoids relying on a `/dev/mediaX`
+  number that can change after reboot. The remaining defaults are `/dev/video0`,
+  sensor entity `ov5647 11-0036`, and `/dev/v4l-subdev2`. If discovery fails,
+  inspect each device with `media-ctl -d /dev/mediaX -p` and set an explicit
+  `camera.media_device` as a temporary workaround.
 - RAW10 `SGBRG10_1X10` / packed `pGAA` and the verified
   `COLOR_BayerGBRG2BGR` demosaic, followed by horizontal flip, gamma/contrast,
   subtle BGR channel gains, and saturation. The balanced settings are gamma
@@ -61,9 +65,11 @@ The tracked `config.yaml` selects:
   saturation.
 - A fixed 1920×1080 capture and 640×360 preview. Captures use the same
   orientation and colour transform as the preview.
-- `host: 0.0.0.0`, port `8080`, and mDNS enabled. This exposes the
-  unauthenticated booth controls and photos to the local network; use it only
-  on a trusted LAN/firewall.
+- `host: 0.0.0.0`, port `8080`, and mDNS enabled. With
+  `share.remote_share_only: true`, non-loopback guests can open only `/share/...`
+  URLs; the loopback kiosk retains the full booth controls. If that restriction
+  is disabled, the unauthenticated controls and photos are exposed to the LAN,
+  so use it only on a trusted network.
 
 `framerate` caps processed output; it does not negotiate sensor FPS. The raw
 reader drops older frames before conversion so a slow consumer does not build
@@ -128,9 +134,10 @@ Make the script executable first: `chmod +x scripts/start-kiosk.sh`.
 
 All captures and generated media use `data/photos/<mode-id>/`: `gta`,
 `photoboot-classic`, `frames`, `busted`, `gif-booth`, and `predictions`.
-Originals sit directly in each mode folder. Generated outputs use
+Originals sit directly in each mode folder. Generated outputs use `gta/matches/`,
 `photoboot-classic/collage/`, `busted/records/`, `gif-booth/gifs/`,
-`gif-booth/thumbnails/`, and `predictions/cards/` beneath the same root.
+`gif-booth/thumbnails/`, and `predictions/cards/` beneath the same root. GTA match
+cards are 1920×1080 neon composites containing both the guest and character.
 Prediction history is preserved at `data/photos/predictions/history.json`.
 
 `data/sessions.jsonl` contains one JSON line per captured photo and generated
@@ -138,6 +145,52 @@ result, with relative paths and source photos. Media writes use a temporary
 sibling followed by an atomic rename. Older flat files in `data/photos/` remain
 accessible by their existing URLs, but new captures always use mode subfolders.
 Frames applies its selected overlay atomically before writing metadata.
+
+## QR sharing and guest Wi-Fi
+
+The deployed `config.yaml` enables sharing, listens on `0.0.0.0:8080`, enables
+mDNS, and keeps results visible for 60 seconds. Each result gets a persistent
+random-token record under `data/shares/`; the JPEG or GIF remains in its normal
+mode folder. Deleting either the media or its share record makes the link return
+404.
+
+`share.base_url: null` uses the Pi's primary LAN IPv4 address. Check it with:
+
+```bash
+hostname -I
+```
+
+If automatic detection selects the wrong interface, or you reserve a fixed DHCP
+address, set an explicit URL instead:
+
+```yaml
+share:
+  base_url: "http://192.168.1.50:8080"  # Example only; use the Pi's LAN address.
+```
+
+Allow the app port through the Pi firewall (restrict the source subnet when known):
+
+```bash
+sudo ufw allow 8080/tcp
+```
+
+Phones and the Pi must use the same Wi-Fi/LAN. Guest-network client/AP isolation
+can prevent phone-to-Pi connections even when the firewall is correct. Do not
+add router port forwarding; these links are intended for the event LAN only.
+
+After deploying changed files, restore their ownership to the service account and
+restart the app explicitly:
+
+```bash
+sudo chown -R photobooth:photobooth /home/photobooth/liberty-city
+sudo systemctl restart liberty-city.service
+systemctl status liberty-city.service --no-pager -l
+```
+
+The ownership command is appropriate for this dedicated deployment copy. On a
+shared checkout, change only the files you deployed instead. The local kiosk
+should continue using `http://127.0.0.1:8080`; phones open the `/share/<token>`
+URL encoded in each QR code.
 
 ## Frame assets
 

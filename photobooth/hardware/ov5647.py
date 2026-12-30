@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import select
@@ -9,11 +10,14 @@ import shutil
 import subprocess
 import threading
 import time
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 RAW_MBUS_FORMAT = "SGBRG10_1X10"
 RAW_PIXEL_FORMAT = "pGAA"
+
+logger = logging.getLogger(__name__)
 
 
 def _size(value) -> tuple[int, int]:
@@ -122,6 +126,56 @@ def run_checked(command: list[str]) -> str:
             f"{result.stdout}"
         )
     return result.stdout
+
+
+def discover_media_device(
+    media_ctl: str,
+    sensor_entity: str,
+    devices: Iterable[str] | None = None,
+) -> str:
+    """Find the rp1-cfe media device that exposes the configured sensor."""
+    candidates = (
+        list(devices)
+        if devices is not None
+        else [
+            str(path)
+            for path in sorted(Path("/dev").glob("media*"))
+            if re.fullmatch(r"media\d+", path.name)
+        ]
+    )
+    last_error = None
+
+    for device in candidates:
+        try:
+            topology = run_checked([media_ctl, "-d", device, "-p"])
+        except RuntimeError as exc:
+            last_error = exc
+            continue
+
+        driver = re.search(r"^driver\s+(\S+)", topology, re.MULTILINE)
+        if (
+            driver is not None
+            and driver.group(1) == "rp1-cfe"
+            and f'"{sensor_entity}"' in topology
+        ):
+            return device
+
+    searched = ", ".join(candidates) or "no /dev/media* devices"
+    detail = f"; last error: {last_error}" if last_error else ""
+    raise RuntimeError(
+        f"Could not find an rp1-cfe media device containing {sensor_entity!r}; "
+        f"searched {searched}{detail}"
+    )
+
+
+def resolve_media_device(config: RawConfig, media_ctl: str) -> RawConfig:
+    """Resolve ``media_device: auto`` while preserving explicit devices."""
+    if config.media_device != "auto":
+        return config
+    return replace(
+        config,
+        media_device=discover_media_device(media_ctl, config.sensor_entity),
+    )
 
 
 def configure_pipeline(config: RawConfig, media_ctl: str, v4l2_ctl: str) -> None:
@@ -304,6 +358,10 @@ class OV5647Camera:
             try:
                 media_ctl = resolve_tool(self.config.media_ctl, "media-ctl")
                 v4l2_ctl = resolve_tool(self.config.v4l2_ctl, "v4l2-ctl")
+                self.config = resolve_media_device(self.config, media_ctl)
+                logger.info(
+                    "OV5647 media device selected: %s", self.config.media_device
+                )
                 configure_pipeline(self.config, media_ctl, v4l2_ctl)
                 self._row_bytes, self._frame_bytes = read_frame_layout(
                     self.config, v4l2_ctl

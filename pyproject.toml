@@ -8,6 +8,7 @@ dependencies = [
     "Flask>=3.0,<4",
     "PyYAML>=6.0,<7",
     "Pillow>=10.0",
+    "qrcode>=7.4,<9",
     "zeroconf>=0.131,<1",
 ]
 

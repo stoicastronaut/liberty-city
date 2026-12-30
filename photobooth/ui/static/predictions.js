@@ -130,7 +130,8 @@
       </div>`;
   }
 
-  function revealedScreen(result) {
+  function revealedScreen(result, share) {
+    const sharePanel = globalThis.ShareUI ? globalThis.ShareUI.panel(share) : "";
     const scores = result.scores || {};
     const attributes = (result.selected_attributes || []).map((attribute) => `
       <div class="prediction-attribute">
@@ -168,6 +169,7 @@
             <dl class="prediction-attributes">${attributes}</dl>
           </div>
         </div>
+        ${sharePanel}
         <div class="actions predictions-actions">
           <button type="button" class="big-button" onclick="post('/api/reset')">Done</button>
           ${download}
@@ -176,11 +178,11 @@
       </section>`;
   }
 
-  function resultScreen(result, currentPresentation) {
+  function resultScreen(result, currentPresentation, share) {
     if (currentPresentation && currentPresentation.active && !currentPresentation.revealed) {
       return fortuneScreen(currentPresentation);
     }
-    return revealedScreen(result);
+    return revealedScreen(result, share);
   }
 
   globalThis.PredictionsUI = Object.freeze({

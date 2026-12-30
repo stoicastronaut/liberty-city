@@ -2,8 +2,15 @@ host: 0.0.0.0
 port: 8080
 countdown_seconds: 3
 idle_timeout_seconds: 30
-result_timeout_seconds: 20
+result_timeout_seconds: 60
 storage_dir: data
+share:
+  enabled: true
+  # Null auto-detects the primary LAN IPv4 and uses the port above.
+  # Set an explicit URL here if phones need a different address or hostname.
+  base_url: null
+  # Remote guests can open only /share/...; the loopback kiosk keeps full controls.
+  remote_share_only: true
 mdns:
   enabled: true
   name: Liberty City Photo Booth
@@ -25,7 +32,8 @@ camera:
   # Subtle blue/green/red rebalance for the warm indoor cast.
   bgr_gains: [1.08, 1.02, 0.98]
   warmup: 1.0
-  media_device: /dev/media0
+  # auto finds the rp1-cfe device containing sensor_entity at startup.
+  media_device: auto
   video_device: /dev/video0
   sensor_entity: ov5647 11-0036
   sensor_device: /dev/v4l-subdev2

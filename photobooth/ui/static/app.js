@@ -46,6 +46,7 @@ function render(state) {
     state.mode,
     state.instructions,
     state.result,
+    state.share,
     state.completed_captures,
     state.capture_count,
     state.selected_frame_id,
@@ -239,12 +240,27 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
     screenEl.innerHTML = globalThis.PredictionsUI.resultScreen(
       state.result,
       predictionPresentation,
+      state.share,
     );
     return;
   }
+  const share = globalThis.ShareUI ? globalThis.ShareUI.panel(state.share) : "";
   const r = state.result;
   const c = r.character || {};
   if (c.image_url && r.photo_url) {
+    if (r.match_url) {
+      screenEl.innerHTML = `
+        <section class="screen result gta-result">
+          <div class="gta-match-card">
+            <img src="${r.match_url}" alt="Your GTA character match card">
+          </div>
+          ${share}
+          <button class="big-button" onclick="post('/api/reset')">Done</button>
+          <p class="hint">Auto-resets for the next guest</p>
+          ${feedback}
+        </section>`;
+      return;
+    }
     screenEl.innerHTML = `
       <section class="screen result gta-result">
         <header>
@@ -262,6 +278,7 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
           </figure>
         </div>
         <p class="quote">${c.quote}</p>
+        ${share}
         <button class="big-button" onclick="post('/api/reset')">Done</button>
         <p class="hint">Auto-resets for the next guest</p>
         ${feedback}
@@ -289,6 +306,7 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
       ${frameName}
       ${character}
       ${quote}
+      ${share}
       <div class="actions">
         <button class="big-button" onclick="post('/api/reset')">Done</button>
       </div>

@@ -11,6 +11,8 @@ from photobooth.hardware.ov5647 import (
     build_capture_command,
     build_color_lut,
     configure_pipeline,
+    discover_media_device,
+    resolve_media_device,
     unpack_raw10,
 )
 
@@ -30,6 +32,82 @@ def test_explicit_ov5647_backend_uses_working_pi_defaults():
     assert camera.config.video_device == "/dev/video0"
     assert camera.config.sensor_entity == "ov5647 11-0036"
     assert camera.config.sensor_device == "/dev/v4l-subdev2"
+
+
+def test_media_discovery_requires_rp1_cfe_and_the_configured_sensor(monkeypatch):
+    topologies = {
+        "/dev/media0": "driver pispbe\n",
+        "/dev/media1": "driver rp1-cfe\n",
+        "/dev/media2": 'driver rp1-cfe\n"ov5647 11-0036":0\n',
+    }
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.run_checked",
+        lambda command: topologies[command[2]],
+    )
+
+    assert (
+        discover_media_device(
+            "/tools/media-ctl",
+            "ov5647 11-0036",
+            devices=["/dev/media0", "/dev/media1", "/dev/media2"],
+        )
+        == "/dev/media2"
+    )
+
+
+def test_media_discovery_skips_devices_that_cannot_be_queried(monkeypatch):
+    def fake_run(command):
+        if command[2] == "/dev/media0":
+            raise RuntimeError("device unavailable")
+        return 'driver rp1-cfe\n"ov5647 11-0036":0\n'
+
+    monkeypatch.setattr("photobooth.hardware.ov5647.run_checked", fake_run)
+
+    assert (
+        discover_media_device(
+            "/tools/media-ctl",
+            "ov5647 11-0036",
+            devices=["/dev/media0", "/dev/media1"],
+        )
+        == "/dev/media1"
+    )
+
+
+def test_media_discovery_reports_when_no_matching_device_exists(monkeypatch):
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.run_checked",
+        lambda command: "driver pispbe\n",
+    )
+
+    with pytest.raises(RuntimeError, match="Could not find"):
+        discover_media_device(
+            "/tools/media-ctl",
+            "ov5647 11-0036",
+            devices=["/dev/media0"],
+        )
+
+
+def test_auto_media_device_uses_the_discovered_device(monkeypatch):
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.discover_media_device",
+        lambda media_ctl, sensor_entity: "/dev/media2",
+    )
+    config = RawConfig(media_device="auto")
+
+    resolved = resolve_media_device(config, "/tools/media-ctl")
+
+    assert resolved.media_device == "/dev/media2"
+    assert config.media_device == "auto"
+
+
+def test_explicit_media_device_is_preserved(monkeypatch):
+    monkeypatch.setattr(
+        "photobooth.hardware.ov5647.discover_media_device",
+        lambda *args: pytest.fail("explicit devices must not be discovered"),
+    )
+    config = RawConfig(media_device="/dev/media7")
+
+    assert resolve_media_device(config, "/tools/media-ctl") is config
 
 
 def test_ov5647_requires_start(tmp_path):

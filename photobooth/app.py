@@ -2,12 +2,23 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, request, send_from_directory, url_for
+from flask import (
+    Flask,
+    Response,
+    abort,
+    jsonify,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 
 from .config import with_defaults
 from .hardware.camera import create_camera
 from .modes import load_modes
 from .modes.gif_booth import GifBoothMode, GifRecording
+from .modes.gta_card import save_match_card
+from .sharing import ShareService
 from .state_machine import BoothStateMachine
 from .storage import Storage
 
@@ -21,6 +32,16 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     storage = storage or Storage(cfg["storage_dir"])
     modes = load_modes(
         cfg["modes"], storage_root=storage.root, storage=storage
+    )
+    share_cfg = cfg["share"]
+    share_service = (
+        ShareService(
+            storage,
+            base_url=share_cfg.get("base_url"),
+            port=cfg["port"],
+        )
+        if share_cfg.get("enabled", False)
+        else None
     )
 
     def handle_capture(mode, context=None):
@@ -38,6 +59,27 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
             "photo": photo_reference,
             "result": result,
         }
+        if mode.id == "gta":
+            try:
+                match_path = save_match_card(
+                    photo_path, result["character"], storage, app.static_folder
+                )
+            except Exception:
+                # The original capture remains usable if optional artwork fails.
+                app.logger.exception("Could not create GTA match card")
+            else:
+                match_reference = match_path.relative_to(storage.root).as_posix()
+                result["match"] = match_reference
+                result["match_url"] = url_for(
+                    "gta_match_file", filename=match_path.name
+                )
+                metadata.update(
+                    {
+                        "record_type": "gta_match",
+                        "match": match_reference,
+                        "match_url": result["match_url"],
+                    }
+                )
         if mode.id == "busted" and result.get("record_path"):
             # Only expose files produced in Busted's exact record directory;
             # never turn an arbitrary path returned by a mode into a URL.
@@ -100,14 +142,91 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     app.extensions["booth"] = booth
     app.extensions["booth_camera"] = camera
     app.extensions["booth_storage"] = storage
+    app.extensions["booth_shares"] = share_service
+
+    @app.before_request
+    def restrict_remote_clients():
+        if share_service is None or not share_cfg.get("remote_share_only", True):
+            return None
+        if request.remote_addr in {"127.0.0.1", "::1"}:
+            return None
+        if request.path.startswith("/share/"):
+            return None
+        return Response("Forbidden\n", status=403, mimetype="text/plain")
+
+    def share_or_404(token):
+        share = share_service.get(token) if share_service is not None else None
+        if share is None:
+            abort(404)
+        return share
 
     @app.get("/")
     def index():
         return render_template("index.html")
 
+    @app.get("/share/<token>")
+    def share_page(token):
+        return render_template("share.html", share=share_or_404(token))
+
+    @app.get("/share/<token>/media")
+    def share_media(token):
+        share = share_or_404(token)
+        response = send_from_directory(
+            share.media_path.parent,
+            share.media_path.name,
+            mimetype=share.content_type,
+        )
+        response.headers["Cache-Control"] = "private, max-age=3600"
+        return response
+
+    @app.get("/share/<token>/download")
+    def share_download(token):
+        share = share_or_404(token)
+        response = send_from_directory(
+            share.media_path.parent,
+            share.media_path.name,
+            mimetype=share.content_type,
+            as_attachment=True,
+            download_name=share.media_path.name,
+        )
+        response.headers["Cache-Control"] = "private, max-age=3600"
+        return response
+
+    @app.get("/share/<token>/qr.png")
+    def share_qr(token):
+        share = share_or_404(token)
+        try:
+            payload = share_service.qr_png(share)
+        except ImportError:
+            app.logger.error("QR support requires the qrcode package")
+            return Response(
+                "QR support is not installed\n",
+                status=503,
+                mimetype="text/plain",
+            )
+        response = Response(payload, mimetype="image/png")
+        response.headers["Cache-Control"] = "private, max-age=3600"
+        return response
+
     @app.get("/api/state")
     def api_state():
         state = booth.poll()
+        if (
+            share_service is not None
+            and state.get("state") == "result"
+            and state.get("result")
+        ):
+            try:
+                share = share_service.share_for_result(
+                    state["mode"]["id"], state["result"]
+                )
+                if share is not None:
+                    state["share"] = {
+                        "url": share_service.public_url(share.token),
+                        "qr_url": url_for("share_qr", token=share.token),
+                    }
+            except (OSError, RuntimeError, ValueError) as exc:
+                app.logger.warning("Could not create photo share: %s", exc)
         state["camera_backend"] = type(camera).__name__
         return jsonify(state)
 
@@ -174,6 +293,20 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
     @app.get("/api/photos/<path:filename>")
     def photo_file(filename):
         return send_from_directory(storage.photos_dir, filename)
+
+    @app.get("/api/gta/matches/<path:filename>")
+    def gta_match_file(filename):
+        matches_dir = storage.mode_dir("gta", "matches").resolve()
+        requested = (matches_dir / filename).resolve()
+        if (
+            requested.parent != matches_dir
+            or requested.suffix.lower() not in {".jpg", ".jpeg"}
+            or not requested.is_file()
+        ):
+            return jsonify({"error": "match card not found"}), 404
+        return send_from_directory(
+            matches_dir, requested.name, mimetype="image/jpeg"
+        )
 
     prediction_mode = modes.get("predictions")
     if prediction_mode is not None:

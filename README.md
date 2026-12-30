@@ -6,9 +6,12 @@ with a Pi Camera Module and a touchscreen in Chromium kiosk mode.
 Built-in modes:
 
 - **Which GTA character are you?** — see your photo alongside a random GTA VI
-  character. For a single face, the booth uses a local appearance-based gender
-  estimate to choose a character pool. Missing faces, group photos, low confidence
-  (below 75%) or unavailable models trigger a draw from the full cast.
+  character. The booth also creates a 1920×1080 neon match card with both images,
+  the character's name and quote, saved under `data/photos/gta/matches/`; the
+  original capture remains in `data/photos/gta/`. For a single face, the booth uses
+  a local appearance-based gender estimate to choose a character pool. Missing
+  faces, group photos, low confidence (below 75%) or unavailable models trigger a
+  draw from the full cast.
 - **Classic Photo Booth** — take three photos, each with its own three-second
   countdown, then see a vertical collage and save it under
   `data/photos/photoboot-classic/collage/`.
@@ -36,9 +39,10 @@ More modes can plug in without changing the core app.
 
 Every mode stores new media beneath `data/photos/<mode-id>/`. Originals sit
 directly in that directory; generated outputs use `collage/`, `records/`,
-`gifs/`, `thumbnails/`, or `cards/` subdirectories as appropriate. Prediction
+`matches/`, `gifs/`, `thumbnails/`, or `cards/` subdirectories as appropriate. Prediction
 history lives at `data/photos/predictions/history.json`. Global session metadata
-and logs remain at `data/sessions.jsonl` and `data/booth-debug.log`.
+and logs remain at `data/sessions.jsonl` and `data/booth-debug.log`. QR sharing
+stores one random-token record per final photo or GIF under `data/shares/`.
 
 ## Stack
 
@@ -65,14 +69,32 @@ for the Pi setup.
 
 The tracked `config.yaml` targets the OV5647 Pi and listens on `0.0.0.0:8080`.
 Follow [docs/KIOSK.md](docs/KIOSK.md) for system Python, camera tools, and the
-temporary V4L utility path. Once the app is running, open:
-
-**<http://tsa.local:8080>**
-
+temporary V4L utility path. The local kiosk uses **<http://127.0.0.1:8080>**.
 The app also advertises **Liberty City Photo Booth** as an `_http._tcp` Bonjour
-service. If the Pi's DHCP address changes, the `.local` name still applies;
-`http://192.168.178.53:8080` is only the current-address fallback. See
-[docs/MAC.md](docs/MAC.md) for discovery commands and troubleshooting.
+service. See [docs/MAC.md](docs/MAC.md) for discovery commands and troubleshooting.
+
+## QR photo sharing
+
+With `share.enabled: true`, every result screen shows a locally generated QR code.
+It opens a mobile page containing the guest's final media and a download button:
+the GTA match card, framed JPEG, classic collage, Busted record, GIF, or prediction
+card as appropriate. Links use random 192-bit tokens and persist in `data/shares/`; polling
+the same result again does not create duplicates.
+
+`share.base_url: null` auto-detects the Pi's primary LAN IPv4 address and uses the
+configured port. Set an explicit absolute HTTP(S) URL if phones need a fixed
+address or hostname. The kiosk must not use `localhost` in the QR payload because
+that would point each phone back to itself.
+
+With `share.remote_share_only: true`, non-loopback clients can open only
+`/share/...` URLs. The loopback kiosk retains the full booth controls. This
+assumes direct client connections; adapt the remote-address check if adding a
+reverse proxy. Guests and the Pi must be on the same Wi-Fi/LAN, TCP port `8080`
+must be allowed through the Pi firewall, and guest-network client isolation must
+be disabled. **No router port forwarding is needed or recommended.** Share links
+work only while the Pi and app are reachable on that network.
+
+See [docs/KIOSK.md](docs/KIOSK.md) for firewall and service-restart commands.
 
 ## Development
 
