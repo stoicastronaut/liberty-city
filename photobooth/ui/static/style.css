@@ -540,8 +540,19 @@ body::before {
 .gta-result { padding-block: 4vh; }
 .gta-result .character { margin-top: 1vh; }
 
+.gta-result-with-card { padding-block: 3vh; }
+
+.gta-result-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 3vw;
+  width: min(1800px, 94vw);
+}
+
 .gta-match-card {
-  width: min(1120px, 90vw);
+  width: 100%;
+  min-width: 0;
   line-height: 0;
   filter: drop-shadow(0 2vh 4vh rgba(0, 0, 0, 0.5));
 }
@@ -549,9 +560,80 @@ body::before {
 .gta-match-card img {
   display: block;
   width: 100%;
-  max-height: 62vh;
+  height: auto;
+  max-height: 78vh;
   object-fit: contain;
   border-radius: 12px;
+}
+
+.gta-result-sidebar {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2.4vh;
+}
+
+.gta-result-sidebar .share-panel {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 16px;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+
+.gta-result-sidebar .share-qr {
+  width: 168px;
+  height: 168px;
+  max-width: 100%;
+  flex: 0 0 168px;
+}
+
+.gta-result-sidebar .share-copy {
+  justify-items: center;
+  text-align: center;
+}
+
+.gta-result-sidebar .big-button { width: 100%; min-width: 0; }
+.gta-result-sidebar .hint { font-size: 1.5vh; line-height: 1.5; }
+
+@media (max-width: 1100px), (max-aspect-ratio: 1/1) {
+  .gta-result-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(1120px, 92vw);
+    gap: 2.4vh;
+  }
+
+  .gta-match-card img { max-height: 62vh; }
+
+  .gta-result-sidebar {
+    width: min(420px, 90vw);
+    margin: 0 auto;
+  }
+
+  .gta-result-sidebar .share-panel {
+    padding: 8px 14px 8px 8px;
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .gta-result-sidebar .share-qr {
+    width: 96px;
+    height: 96px;
+    flex-basis: 96px;
+  }
+
+  .gta-result-sidebar .share-copy {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .gta-result-sidebar .big-button {
+    width: auto;
+    align-self: center;
+  }
 }
 
 .match-photos {

@@ -250,13 +250,17 @@ function resultScreen(state, feedback = "", predictionPresentation = null) {
   if (c.image_url && r.photo_url) {
     if (r.match_url) {
       screenEl.innerHTML = `
-        <section class="screen result gta-result">
-          <div class="gta-match-card">
-            <img src="${r.match_url}" alt="Your GTA character match card">
+        <section class="screen result gta-result gta-result-with-card">
+          <div class="gta-result-layout">
+            <div class="gta-match-card">
+              <img src="${r.match_url}" alt="Your GTA character match card">
+            </div>
+            <div class="gta-result-sidebar">
+              ${share}
+              <button class="big-button" onclick="post('/api/reset')">Done</button>
+              <p class="hint">Auto-resets for the next guest</p>
+            </div>
           </div>
-          ${share}
-          <button class="big-button" onclick="post('/api/reset')">Done</button>
-          <p class="hint">Auto-resets for the next guest</p>
           ${feedback}
         </section>`;
       return;
