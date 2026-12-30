@@ -544,10 +544,10 @@ body::before {
 
 .gta-result-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 14vw, 260px);
   align-items: center;
-  gap: 3vw;
-  width: min(1800px, 94vw);
+  gap: clamp(16px, 2vw, 40px);
+  width: min(1800px, 96vw);
 }
 
 .gta-match-card {
@@ -571,24 +571,24 @@ body::before {
   min-width: 0;
   flex-direction: column;
   align-items: stretch;
-  gap: 2.4vh;
+  gap: clamp(8px, 2.4vh, 26px);
 }
 
 .gta-result-sidebar .share-panel {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 16px;
+  padding: clamp(10px, 2vh, 16px);
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(8px, 1.5vh, 12px);
   text-align: center;
 }
 
 .gta-result-sidebar .share-qr {
-  width: 168px;
-  height: 168px;
+  width: clamp(112px, 15vh, 168px);
+  height: clamp(112px, 15vh, 168px);
   max-width: 100%;
-  flex: 0 0 168px;
+  flex: 0 0 clamp(112px, 15vh, 168px);
 }
 
 .gta-result-sidebar .share-copy {
@@ -597,9 +597,9 @@ body::before {
 }
 
 .gta-result-sidebar .big-button { width: 100%; min-width: 0; }
-.gta-result-sidebar .hint { font-size: 1.5vh; line-height: 1.5; }
+.gta-result-sidebar .hint { font-size: clamp(10px, 1.5vh, 16px); line-height: 1.5; }
 
-@media (max-width: 1100px), (max-aspect-ratio: 1/1) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
   .gta-result-layout {
     grid-template-columns: minmax(0, 1fr);
     width: min(1120px, 92vw);
