@@ -256,6 +256,14 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
             return jsonify({"error": "invalid transition"}), 409
         return jsonify(booth.snapshot())
 
+    @app.post("/api/modes/frames/background/<setting>")
+    def api_frame_background(setting):
+        if setting not in ("on", "off"):
+            return jsonify({"error": "invalid background setting"}), 400
+        if not booth.set_background(setting == "on"):
+            return jsonify({"error": "background unavailable"}), 409
+        return jsonify(booth.snapshot())
+
     @app.post("/api/modes/<mode_id>/begin")
     def api_begin(mode_id):
         if mode_id not in modes:
@@ -358,13 +366,18 @@ def create_app(config: dict | None = None, camera=None, storage=None) -> Flask:
         def generate():
             try:
                 while True:
+                    started = time.monotonic()
+                    scene = booth.preview_background()
                     frame = camera.preview_frame()
+                    if scene:
+                        frame = modes["frames"].background.preview(frame, scene)
                     yield (
                         b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"
                         + frame
                         + b"\r\n"
                     )
-                    time.sleep(0.05)
+                    elapsed = time.monotonic() - started
+                    time.sleep(max(0, 0.1 - elapsed) if scene else 0.05)
             except (GeneratorExit, BrokenPipeError, ConnectionResetError):
                 return
             except Exception as exc:

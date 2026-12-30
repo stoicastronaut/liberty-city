@@ -38,6 +38,7 @@ class BoothStateMachine:
         self.mode = None
         self.result = None
         self.selected_frame_id = None
+        self.virtual_background = False
         self.completed_captures = 0
         self._capture_results = []
         self._countdown_end = None
@@ -65,6 +66,7 @@ class BoothStateMachine:
         self.mode = None
         self.result = None
         self.selected_frame_id = None
+        self.virtual_background = False
         self.completed_captures = 0
         self._capture_results = []
         self._countdown_end = None
@@ -111,6 +113,23 @@ class BoothStateMachine:
                 return False
             self._intro_locked()
             return True
+
+    def _background_available(self):
+        return getattr(getattr(self.mode, "background", None), "available", False)
+
+    def set_background(self, enabled: bool) -> bool:
+        with self._lock:
+            if self.state != self.INTRO or not self._background_available():
+                return False
+            self.virtual_background = enabled
+            self._touch()
+            return True
+
+    def preview_background(self):
+        with self._lock:
+            if self.state == self.COUNTDOWN and self.virtual_background:
+                return self.selected_frame_id
+            return None
 
     def select_frame(self, frame_id: str) -> bool:
         with self._lock:
@@ -177,9 +196,10 @@ class BoothStateMachine:
                     self.state = self.RECORDING
                     return self._snapshot_locked(now)
                 if getattr(self.mode, "frames", None):
-                    capture = self.capture_handler(
-                        self.mode, {"frame_id": self.selected_frame_id}
-                    )
+                    context = {"frame_id": self.selected_frame_id}
+                    if self.virtual_background:
+                        context["virtual_background"] = True
+                    capture = self.capture_handler(self.mode, context)
                 else:
                     capture = self.capture_handler(self.mode)
                 now = self.clock()
@@ -230,6 +250,8 @@ class BoothStateMachine:
                 for frame in getattr(self.mode, "frames", {}).values()
             ] if self.mode else [],
             "selected_frame_id": self.selected_frame_id,
+            "virtual_background": self.virtual_background,
+            "background_available": self._background_available(),
             "instructions": (
                 self._instructions
                 if self.mode

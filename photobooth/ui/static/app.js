@@ -50,6 +50,8 @@ function render(state) {
     state.completed_captures,
     state.capture_count,
     state.selected_frame_id,
+    state.virtual_background,
+    state.background_available,
     state.challenge,
     state.recording_options,
     predictionPhase,
@@ -140,18 +142,26 @@ function framePicker(state) {
   const frames = state.frames || [];
   if (!frames.length) return "";
   const cards = frames.map((frame) => {
+    const preview = state.virtual_background
+      ? `/static/backgrounds/${frame.id}-preview.jpg`
+      : `/static/frames/${frame.id}.jpg`;
     const selected = frame.id === state.selected_frame_id;
     return `
       <button type="button" class="frame-card${selected ? " selected" : ""}"
         onclick="post('/api/modes/${state.mode.id}/frames/${frame.id}/select')"
         aria-pressed="${selected}">
-        <img src="/static/frames/${frame.id}.jpg" alt="${frame.name} frame preview" draggable="false">
+        <img src="${preview}" alt="${frame.name} frame preview" draggable="false">
         <span>${frame.name}</span>
       </button>`;
   }).join("");
   return `
     <div class="frame-picker">
-      <p class="frame-picker-label">Choose your frame</p>
+      ${state.background_available ? `
+        <button type="button" class="background-switch" role="switch"
+          aria-checked="${state.virtual_background}" aria-label="Virtual background"
+          onclick="post('/api/modes/frames/background/${state.virtual_background ? "off" : "on"}')">
+          Virtual background <strong>${state.virtual_background ? "On" : "Off"}</strong>
+        </button>` : '<p class="frame-picker-label">Choose your frame</p>'}
       <div class="frame-grid" role="group" aria-label="Available frames">${cards}</div>
     </div>`;
 }

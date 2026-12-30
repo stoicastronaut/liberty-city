@@ -26,11 +26,11 @@ FRAMES = {
     frame.id: frame
     for frame in (
         Frame("2027", "2027"),
+        Frame("midnight", "Midnight"),
         Frame("fireworks", "Fireworks"),
         Frame("vice-neon", "Vice Neon"),
         Frame("gold-confetti", "Gold Confetti"),
         Frame("wildflower", "Wildflower"),
-        Frame("midnight", "Midnight"),
     )
 }
 
@@ -49,10 +49,13 @@ def composite_frame(image: Image.Image, frame_id: str) -> Image.Image:
         return Image.alpha_composite(base, overlay).convert("RGB")
 
 
-def apply_frame(photo_path: str, frame_id: str) -> Path:
+def apply_frame(photo_path: str, frame_id: str, *, source_image=None) -> Path:
     destination = Path(photo_path)
-    with Image.open(destination) as source:
-        framed = composite_frame(source, frame_id)
+    if source_image is None:
+        with Image.open(destination) as source:
+            framed = composite_frame(source, frame_id)
+    else:
+        framed = composite_frame(source_image, frame_id)
 
     temporary = destination.with_name(
         f".{destination.stem}.{uuid.uuid4().hex[:8]}.tmp.jpg"

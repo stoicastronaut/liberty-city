@@ -345,6 +345,19 @@ body::before {
 
 .frame-picker { width: 100%; }
 
+.background-switch {
+  cursor: pointer;
+  padding: 0.9vh 1.3em;
+  margin-bottom: 1.4vh;
+  font: 500 max(14px, 1.9vh) var(--font-body);
+  color: var(--ivory);
+  background: #101629;
+  border: 1px solid var(--teal);
+  border-radius: 2em;
+}
+.background-switch strong { margin-left: 0.7em; }
+.background-switch[aria-checked="true"] { background: var(--teal); color: #101629; }
+
 .frame-picker-label {
   margin-bottom: 1.4vh;
   color: var(--teal);

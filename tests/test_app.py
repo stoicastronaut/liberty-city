@@ -202,11 +202,11 @@ def test_frames_flow_selects_frame_and_saves_composite(tmp_path):
     assert state["selected_frame_id"] == "2027"
     assert [frame["id"] for frame in state["frames"]] == [
         "2027",
+        "midnight",
         "fireworks",
         "vice-neon",
         "gold-confetti",
         "wildflower",
-        "midnight",
     ]
     assert client.post("/api/modes/frames/frames/missing/select").status_code == 404
 

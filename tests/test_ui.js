@@ -258,6 +258,18 @@ test("stream and frame overlays render correctly in every mode", async () => {
   assert.equal((elements.screen.innerHTML.match(/class="frame-card/g) || []).length, 2);
   assert.match(elements.screen.innerHTML, /2027 frame preview/);
   assert.match(elements.screen.innerHTML, /frame-card selected/);
+  assert.doesNotMatch(elements.screen.innerHTML, /Virtual background/);
+  const sceneState = {
+    ...currentState,
+    background_available: true,
+    virtual_background: false,
+  };
+  await render(sceneState);
+  assert.match(elements.screen.innerHTML, /background\/on/);
+  await render({ ...sceneState, virtual_background: true });
+  assert.match(elements.screen.innerHTML, /aria-checked="true"/);
+  assert.match(elements.screen.innerHTML, /background\/off/);
+  assert.match(elements.screen.innerHTML, /backgrounds\/2027-preview.jpg/);
   assert.equal(elements.preview.hidden, true);
   assert.equal(elements.preview.getAttribute("src"), null);
   assert.equal(elements["frame-overlay"].hidden, true);

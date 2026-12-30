@@ -13,11 +13,11 @@ PLACEHOLDER = Path(__file__).resolve().parents[1] / "photobooth/ui/static/img/pl
 def test_frame_overlays_and_previews_exist():
     assert list(FRAMES) == [
         "2027",
+        "midnight",
         "fireworks",
         "vice-neon",
         "gold-confetti",
         "wildflower",
-        "midnight",
     ]
     for frame in FRAMES.values():
         assert frame.overlay_path.exists()
