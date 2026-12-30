@@ -76,13 +76,13 @@ function bustedResultScreen(state, feedback = "") {
     <section class="screen result busted-result">
       <div class="busted-emergency-light busted-light-red" aria-hidden="true"></div>
       <div class="busted-emergency-light busted-light-blue" aria-hidden="true"></div>
-      <header class="busted-result-header">
-        <p>Liberty City Police Department</p>
-        <h1>Criminal record</h1>
-        <span>Party Crimes Division · NYE 2027</span>
-      </header>
       <div class="busted-share-layout result-share-layout">
         <div class="busted-share-main result-share-main">
+          <header class="busted-result-header">
+            <p>Liberty City Police Department</p>
+            <h1>Criminal record</h1>
+            <span>Party Crimes Division · NYE 2027</span>
+          </header>
           <div class="busted-result-grid">
             <figure class="busted-mugshot-frame">
               <div class="busted-height-lines" aria-hidden="true"></div>

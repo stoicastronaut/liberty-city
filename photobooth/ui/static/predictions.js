@@ -149,13 +149,13 @@
 
     return `
       <section class="screen result predictions-result">
-        <header class="prediction-result-header">
-          <p class="overline">The universe has spoken</p>
-          <h1>${escapeHtml(result.headline || "YOUR 2027 FORECAST")}</h1>
-          <div class="prediction-constellation" aria-hidden="true">✦ &nbsp; ☾ &nbsp; ✦</div>
-        </header>
         <div class="predictions-share-layout result-share-layout">
           <div class="predictions-share-main result-share-main">
+            <header class="prediction-result-header">
+              <p class="overline">The universe has spoken</p>
+              <h1>${escapeHtml(result.headline || "YOUR 2027 FORECAST")}</h1>
+              <div class="prediction-constellation" aria-hidden="true">✦ &nbsp; ☾ &nbsp; ✦</div>
+            </header>
             <div class="predictions-layout">
               <figure class="prediction-card-frame">
                 <img src="${escapeHtml(cardUrl)}" alt="Your photo and personalised 2027 fortune card" draggable="false">
