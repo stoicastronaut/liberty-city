@@ -660,11 +660,33 @@ body::before {
 
 /* Keep the scanner in view when a long record or forecast scrolls. */
 @media (min-width: 801px) and (aspect-ratio > 1/1) {
-  .result-share-layout > .result-share-sidebar {
-    align-self: start;
-    position: sticky;
-    top: clamp(16px, 50vh - 220px, 24vh);
+  /* Put the heading above the media row, independent of the QR panel. */
+  .result-share-layout {
+    align-items: start;
+    align-content: center;
+    row-gap: 2.4vh;
   }
+
+  .result-share-main { display: contents; }
+  .result-share-main > * {
+    grid-column: 1;
+    justify-self: center;
+    min-width: 0;
+  }
+
+  .result-share-layout > .result-share-sidebar {
+    grid-column: 2;
+    grid-row: 2;
+    position: sticky;
+    top: 0;
+  }
+
+  .result-share-layout:not(:has(.result-share-main > :first-child:is(header, .overline))) > .result-share-sidebar {
+    grid-row: 1;
+  }
+
+  .result-share-main .prediction-card-frame { align-self: start; }
+  .photo-collage { --collage-photo-height: 27vh; }
 }
 
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
@@ -806,7 +828,7 @@ body::before {
 
 .photo-collage .photo-frame img {
   width: auto;
-  height: 18vh;
+  height: var(--collage-photo-height, 18vh);
   max-width: 100%;
   max-height: none;
   aspect-ratio: 16 / 9;
