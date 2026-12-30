@@ -30,7 +30,7 @@ FRAMES = {
         Frame("vice-neon", "Vice Neon"),
         Frame("gold-confetti", "Gold Confetti"),
         Frame("wildflower", "Wildflower"),
-        Frame("minimal-white", "Minimal White"),
+        Frame("midnight", "Midnight"),
     )
 }
 

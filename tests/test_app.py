@@ -206,7 +206,7 @@ def test_frames_flow_selects_frame_and_saves_composite(tmp_path):
         "vice-neon",
         "gold-confetti",
         "wildflower",
-        "minimal-white",
+        "midnight",
     ]
     assert client.post("/api/modes/frames/frames/missing/select").status_code == 404
 

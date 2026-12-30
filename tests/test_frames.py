@@ -17,7 +17,7 @@ def test_frame_overlays_and_previews_exist():
         "vice-neon",
         "gold-confetti",
         "wildflower",
-        "minimal-white",
+        "midnight",
     ]
     for frame in FRAMES.values():
         assert frame.overlay_path.exists()
@@ -44,15 +44,15 @@ def test_apply_frame_replaces_photo_atomically(tmp_path):
     photo = tmp_path / "photo.jpg"
     Image.new("RGB", (640, 360), (20, 40, 60)).save(photo)
 
-    result = apply_frame(str(photo), "minimal-white")
+    result = apply_frame(str(photo), "midnight")
 
     assert result == photo
     assert [path.name for path in tmp_path.iterdir()] == [photo.name]
     with Image.open(photo) as framed:
         center = framed.getpixel((320, 180))
         assert all(abs(actual - expected) < 10 for actual, expected in zip(center, (20, 40, 60)))
-        bottom = framed.getpixel((320, 340))
-        assert all(channel > 240 for channel in bottom)
+        bottom = framed.getpixel((240, 345))
+        assert bottom[0] > 180 and bottom[2] < 100
 
 
 def test_frames_mode_uses_the_selected_frame(tmp_path):

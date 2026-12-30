@@ -300,9 +300,13 @@ def _preview_base():
 def main():
     preview_base = _preview_base()
     for frame in FRAMES.values():
+        drawer = DRAWERS.get(frame.id)
+        if drawer is None:
+            print(f"Keeping checked-in assets for {frame.id}")
+            continue
         frame.overlay_path.parent.mkdir(parents=True, exist_ok=True)
         overlay = Image.new("RGBA", SIZE, (0, 0, 0, 0))
-        DRAWERS[frame.id](overlay)
+        drawer(overlay)
         overlay.save(frame.overlay_path)
         overlay.close()
 

@@ -16,7 +16,7 @@ Built-in modes:
   countdown, then see a vertical collage and save it under
   `data/photos/photoboot-classic/collage/`.
 - **Frames** — choose from 2027, Fireworks, Vice Neon, Gold Confetti, Wildflower,
-  or Minimal White. The selected frame appears over the live countdown preview
+  or Midnight. The selected frame appears over the live countdown preview
   and is composited into the saved JPEG.
 - **Busted!** — hold a stable random pose for one mugshot, then receive a
   randomized party-crime record. The untouched original is saved under
